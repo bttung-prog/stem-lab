@@ -55,7 +55,7 @@ export default function HeroSection() {
         {/* Ảnh minh họa bên phải */}
         <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
           <Image
-            src="/images/hero-section.png"
+            src="/images/hero_section/hero-section.png"
             alt="Mô phỏng phòng thí nghiệm STEM ảo với các môn Vật lý, Hóa học, Sinh học và Toán học"
             width={2336}
             height={1752}
