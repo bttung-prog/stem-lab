@@ -39,7 +39,7 @@ export default function BenefitsSection() {
         <div className="mx-auto max-w-3xl text-center">
           <h2
             id="benefits-heading"
-            className="mt-4 text-xl font-extrabold uppercase tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
+            className="mt-4 text-xl font-extrabold tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
           >
             Những lợi ích các em nhận được khi sử dụng{" "}
             <span className="text-primary">STEMLAB</span>
@@ -48,7 +48,7 @@ export default function BenefitsSection() {
           <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-text-muted sm:text-sm">
             STEMLAB mang đến trải nghiệm học tập khoa học trực quan, sinh động
             và thú vị, giúp học sinh chủ động khám phá kiến thức thông qua các
-            thí nghiệm mô phỏng.
+            thí nghiệm mô phỏng
           </p>
         </div>
 

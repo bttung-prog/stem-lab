@@ -31,11 +31,6 @@ export default function Header() {
             />
           </Link>
 
-          {/* Slogan ở giữa (nằm giữa logo và 2 nút trên mobile) */}
-          <p className="text-center text-sm font-medium uppercase text-primary md:flex-1 md:text-base">
-            Khơi nguồn khám phá - Thắp sáng đam mê
-          </p>
-
           {/* 2 ô Đăng ký và Đăng nhập bên phải */}
           <nav
             aria-label="Tài khoản"
