@@ -47,7 +47,7 @@ export default function DiscoveriesSection() {
             id="discoveries-heading"
             className="text-xl font-extrabold tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
           >
-            Có những điều kỳ diệu đang chờ bạn khám phá!
+            Có những điều kỳ diệu đang chờ bạn khám phá
           </h2>
 
           <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-text-muted sm:text-sm">

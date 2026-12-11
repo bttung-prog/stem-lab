@@ -16,12 +16,11 @@ export default function HeroSection() {
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-6 pb-10 sm:px-6 md:pt-8 md:pb-12 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pt-8 lg:pb-14">
         {/* Nội dung bên trái */}
         <div className="text-center lg:text-left">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-orange/40 bg-surface px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-accent-orange shadow-xs sm:text-sm">
-            <span aria-hidden="true">✨</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-orange/40 bg-surface px-4 py-1.5 text-xs font-semibold tracking-wide text-accent-orange shadow-xs sm:text-sm">
             Phòng thí nghiệm STEM ảo cho học sinh THCS
           </span>
 
-          <h1 className="mt-6 text-3xl font-black uppercase leading-tight tracking-tight text-text-primary sm:text-4xl xl:text-5xl">
+          <h1 className="mt-6 text-3xl font-black leading-tight tracking-tight text-text-primary sm:text-4xl xl:text-5xl">
             Thực hành <span className="text-accent-orange">STEM</span>
             <br />
             <span className="text-primary">không giới hạn</span>

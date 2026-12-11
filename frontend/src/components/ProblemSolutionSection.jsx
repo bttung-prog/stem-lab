@@ -103,7 +103,7 @@ export default function ProblemSolutionSection() {
         <div className="mx-auto max-w-3xl text-center">
           <h2
             id="problem-solution-heading"
-            className="text-xl font-extrabold uppercase tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
+            className="text-xl font-extrabold tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
           >
             Từ khó khăn đến trải nghiệm{" "}
             <span className="text-primary">học tập tốt hơn</span>
@@ -116,7 +116,7 @@ export default function ProblemSolutionSection() {
             />
             <p className="text-xs font-medium text-text-muted sm:text-sm">
               STEMLAB giúp việc khám phá Khoa học tự nhiên trở nên trực quan và
-              chủ động hơn.
+              chủ động hơn
             </p>
             <span
               aria-hidden="true"
@@ -127,7 +127,7 @@ export default function ProblemSolutionSection() {
 
         {/* Nhãn 2 cột trên desktop */}
         <div className="mt-8 hidden grid-cols-[1fr_2.25rem_1fr] items-center gap-4 px-1 md:grid">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
+          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-text-secondary">
             <span
               aria-hidden="true"
               className="h-2.5 w-2.5 rounded-full bg-rose-500"
@@ -135,7 +135,7 @@ export default function ProblemSolutionSection() {
             Vấn đề hiện nay
           </div>
           <div aria-hidden="true" />
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-dark">
+          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-primary-dark">
             <span
               aria-hidden="true"
               className="h-2.5 w-2.5 rounded-full bg-primary"

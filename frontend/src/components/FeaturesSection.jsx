@@ -74,7 +74,7 @@ function FeatureCard({ item }) {
         />
 
         <h3
-          className={`text-sm font-extrabold uppercase tracking-tight sm:text-base ${item.titleClass}`}
+          className={`text-sm font-extrabold tracking-tight sm:text-base ${item.titleClass}`}
         >
           {item.title}
         </h3>
@@ -101,7 +101,7 @@ export default function FeaturesSection() {
         <div className="mx-auto max-w-3xl text-center">
           <h2
             id="features-heading"
-            className="text-xl font-extrabold uppercase tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
+            className="text-xl font-extrabold tracking-tight text-text-primary sm:text-2xl lg:text-3xl"
           >
             Khám phá những{" "}
             <span className="text-primary">tính năng nổi bật</span>
@@ -224,8 +224,8 @@ export default function FeaturesSection() {
               </div>
 
               {/* Nhãn phía dưới vòng tròn */}
-              <span className="relative z-10 -mt-3 rounded-full bg-primary-dark px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-                Phòng thí nghiệm ảo tương tác
+              <span className="relative z-10 -mt-3 rounded-full bg-primary-dark px-4 py-1.5 text-[11px] font-bold tracking-wider text-white shadow-sm">
+                Phòng thí nghiệm tương tác ảo
               </span>
             </div>
 
