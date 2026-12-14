@@ -16,20 +16,22 @@ final class ValidateRequest
         Request $request,
         Closure $next,
         string $rulesClass,
+        string $action,
         string $source = 'body',
     ): Response {
         $data = match ($source) {
             'body' => $request->all(),
             'query' => $request->query(),
+            'params' => $request->route()?->parameters() ?? [],
             default => throw new LogicException("Unsupported validation source: {$source}"),
         };
 
-        if (!is_callable([$rulesClass, 'rules'])) {
-            throw new LogicException("Validation rules must be defined by {$rulesClass}::rules().");
+        if (!is_callable([$rulesClass, $action])) {
+            throw new LogicException("Validation rules must be defined by {$rulesClass}::{$action}().");
         }
 
         $messages = is_callable([$rulesClass, 'messages']) ? $rulesClass::messages() : [];
-        $validator = Validator::make($data, $rulesClass::rules(), $messages);
+        $validator = Validator::make($data, $rulesClass::$action(), $messages);
 
         if ($validator->fails()) {
             throw new ApiException(
@@ -43,8 +45,12 @@ final class ValidateRequest
 
         if ($source === 'body') {
             $request->replace($validated);
-        } else {
+        } elseif ($source === 'query') {
             $request->query->replace($validated);
+        } elseif ($source === 'params') {
+            foreach ($validated as $key => $value) {
+                $request->route()?->setParameter($key, $value);
+            }
         }
 
         return $next($request);
