@@ -11,6 +11,10 @@ const nextConfig = {
         destination: "/login",
       },
       {
+        source: "/quen-mat-khau",
+        destination: "/forgot-password",
+      },
+      {
         source: "/chinh-sach-bao-ve-du-lieu-ca-nhan",
         destination: "/privacy-policy",
       },
