@@ -89,6 +89,7 @@ export default function RegisterForm() {
     setStatusMessage("");
 
     const trimmedUsername = username.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     if (!fullName.trim()) {
       setErrorMessage("Vui lòng nhập họ và tên.");
@@ -107,7 +108,12 @@ export default function RegisterForm() {
       return;
     }
 
-    if (email.trim() && !EMAIL_REGEX.test(email.trim())) {
+    if (!normalizedEmail) {
+      setErrorMessage("Vui lòng nhập email.");
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
       setErrorMessage("Địa chỉ email không hợp lệ.");
       return;
     }
@@ -250,19 +256,23 @@ export default function RegisterForm() {
           />
         </div>
 
-        {/* Email (nếu có) */}
+        {/* Email */}
         <div>
           <label
             htmlFor="register-email"
             className="block text-sm font-semibold text-text-primary"
           >
-            Email <span className="font-normal text-text-muted">(nếu có)</span>
+            Email{" "}
+            <span className="text-text-primary" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="register-email"
             name="email"
             type="email"
             autoComplete="email"
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Nhập email của bạn"

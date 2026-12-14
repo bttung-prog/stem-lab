@@ -66,7 +66,7 @@ function GoogleIcon() {
 }
 
 export default function LoginForm() {
-  const [identifier, setIdentifier] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -80,8 +80,8 @@ export default function LoginForm() {
     setErrorMessage("");
     setStatusMessage("");
 
-    if (!identifier.trim()) {
-      setErrorMessage("Vui lòng nhập tên đăng nhập hoặc email.");
+    if (!username.trim()) {
+      setErrorMessage("Vui lòng nhập tên tài khoản.");
       return;
     }
 
@@ -99,11 +99,6 @@ export default function LoginForm() {
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  function handleForgotPassword() {
-    setErrorMessage("");
-    setStatusMessage("Tính năng khôi phục mật khẩu sẽ sớm được kích hoạt.");
   }
 
   function handleThirdPartyNotice(provider) {
@@ -158,26 +153,26 @@ export default function LoginForm() {
 
       {/* Form đăng nhập */}
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-        {/* Tên đăng nhập hoặc email */}
+        {/* Tài khoản */}
         <div>
           <label
-            htmlFor="login-identifier"
+            htmlFor="login-username"
             className="block text-sm font-semibold text-text-primary"
           >
-            Tên đăng nhập hoặc email{" "}
+            Tài khoản{" "}
             <span className="text-text-primary" aria-hidden="true">
               *
             </span>
           </label>
           <input
-            id="login-identifier"
-            name="identifier"
+            id="login-username"
+            name="username"
             type="text"
             autoComplete="username"
             required
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="Nhập tên đăng nhập hoặc email của bạn"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Nhập tên tài khoản"
             className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
         </div>
@@ -216,13 +211,12 @@ export default function LoginForm() {
           </div>
 
           <div className="mt-2 flex justify-end">
-            <button
-              type="button"
-              onClick={handleForgotPassword}
-              className="cursor-pointer text-xs font-medium text-primary transition-colors hover:text-primary-hover hover:underline"
+            <Link
+              href="/quen-mat-khau"
+              className="text-xs font-medium text-primary transition-colors hover:text-primary-hover hover:underline"
             >
               Quên mật khẩu?
-            </button>
+            </Link>
           </div>
         </div>
 
