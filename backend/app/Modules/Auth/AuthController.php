@@ -44,6 +44,21 @@ final class AuthController
         )->withCookie($this->makeRefreshTokenCookie($result['refreshToken']));
     }
 
+    public function googleLogin(Request $request): JsonResponse
+    {
+        $result = $this->authService->loginWithGoogle(
+            idToken: $request->input('idToken'),
+        );
+
+        return ApiResponse::success(
+            data: [
+                'user' => $result['user'],
+                'accessToken' => $result['accessToken'],
+            ],
+            message: AuthMessages::LOGIN_SUCCESS,
+        )->withCookie($this->makeRefreshTokenCookie($result['refreshToken']));
+    }
+
     public function refreshToken(Request $request): JsonResponse
     {
         $refreshToken = $request->cookie(self::REFRESH_TOKEN_COOKIE);
@@ -136,12 +151,22 @@ final class AuthController
             secure: app()->isProduction(),
             httpOnly: true,
             raw: false,
-            sameSite: 'lax',
+            sameSite: app()->isProduction() ? 'none' : 'lax',
         );
     }
 
     private function forgetRefreshTokenCookie(): Cookie
     {
-        return cookie()->forget(self::REFRESH_TOKEN_COOKIE, '/');
+        return cookie(
+            name: self::REFRESH_TOKEN_COOKIE,
+            value: '',
+            minutes: -2628000,
+            path: '/',
+            domain: null,
+            secure: app()->isProduction(),
+            httpOnly: true,
+            raw: false,
+            sameSite: app()->isProduction() ? 'none' : 'lax',
+        );
     }
 }

@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('username')->unique();
             $table->string('email')->unique();
-            $table->string('password');
+            $table->string('google_id')->nullable()->unique();
+            $table->string('password')->nullable();
             $table->string('fullname');
             $table->enum('role', ['admin', 'student'])->default('student');
             $table->enum('status', ['active', 'inactive'])->default('active');

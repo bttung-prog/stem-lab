@@ -23,6 +23,13 @@ final class AuthValidator
         ];
     }
 
+    public static function googleLogin(): array
+    {
+        return [
+            'idToken' => ['required', 'string'],
+        ];
+    }
+
     public static function changePassword(): array
     {
         return [
@@ -97,6 +104,9 @@ final class AuthValidator
             'otp.required' => 'Mã OTP là bắt buộc',
             'otp.string' => 'Mã OTP phải là chuỗi ký tự',
             'otp.digits' => 'Mã OTP phải gồm đúng 8 chữ số',
+
+            'idToken.required' => 'Mã xác thực Google là bắt buộc',
+            'idToken.string' => 'Mã xác thực Google phải là chuỗi ký tự',
         ];
     }
 }

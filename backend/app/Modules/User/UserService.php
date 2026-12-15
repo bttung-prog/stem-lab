@@ -67,6 +67,70 @@ class UserService
         return $this->userRepository->findByUsername(strtolower(trim($username)));
     }
 
+    public function findByEmail(string $email): ?User
+    {
+        return $this->userRepository->findByEmail(strtolower(trim($email)));
+    }
+
+    public function findByGoogleId(string $googleId): ?User
+    {
+        return $this->userRepository->findByGoogleId(trim($googleId));
+    }
+
+    public function linkGoogleId(int $userId, string $googleId): User
+    {
+        $this->getById($userId);
+
+        return $this->userRepository->updateById($userId, [
+            'google_id' => trim($googleId),
+        ]);
+    }
+
+    public function createFromGoogle(
+        string $googleId,
+        string $email,
+        string $fullname,
+        string $role = Roles::STUDENT,
+    ): User {
+        $cleanEmail = strtolower(trim($email));
+        $cleanFullname = trim($fullname);
+        $username = $this->generateUniqueUsernameFromEmail($cleanEmail);
+
+        return DB::transaction(function () use ($username, $cleanEmail, $googleId, $cleanFullname, $role) {
+            return $this->userRepository->create([
+                'username'  => $username,
+                'email'     => $cleanEmail,
+                'google_id' => trim($googleId),
+                'password'  => null,
+                'fullname'  => $cleanFullname,
+                'role'      => trim($role),
+            ]);
+        });
+    }
+
+    private function generateUniqueUsernameFromEmail(string $email): string
+    {
+        $localPart = explode('@', $email)[0] ?? 'user';
+        $base = preg_replace('/[^a-z0-9_]/', '_', strtolower($localPart)) ?? '';
+        $base = trim(preg_replace('/_+/', '_', $base) ?? '', '_');
+
+        if (strlen($base) < 3) {
+            $base = 'user_' . ($base !== '' ? $base : random_int(100, 999));
+        }
+
+        $base = substr($base, 0, 40);
+        $candidate = $base;
+        $attempt = 0;
+
+        while ($this->userRepository->findByUsername($candidate) !== null) {
+            $attempt++;
+            $suffix = $attempt <= 5 ? (string) random_int(100, 9999) : (string) random_int(10000, 999999);
+            $candidate = substr($base, 0, 50 - strlen($suffix) - 1) . '_' . $suffix;
+        }
+
+        return $candidate;
+    }
+
     public function getPasswordHash(int $userId): ?string
     {
         $this->getById($userId);

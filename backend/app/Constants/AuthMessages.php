@@ -23,6 +23,10 @@ final class AuthMessages
     public const INVALID_ACCESS_TOKEN = 'Mã truy cập không hợp lệ';
     public const UNAUTHORIZED = 'Thông tin xác thực không hợp lệ';
     public const USER_NOT_FOUND = 'Không tìm thấy người dùng';
+    public const GOOGLE_LOGIN_INVALID_TOKEN = 'Mã xác thực Google không hợp lệ hoặc đã hết hạn';
+    public const GOOGLE_EMAIL_NOT_VERIFIED = 'Email Google chưa được xác minh';
+    public const GOOGLE_LOGIN_NOT_CONFIGURED = 'Chức năng đăng nhập Google chưa được cấu hình';
+    public const GOOGLE_ACCOUNT_PASSWORD_LOGIN_NOT_ALLOWED = 'Tài khoản này đăng nhập bằng Google. Vui lòng đăng nhập bằng Google hoặc đặt mật khẩu qua chức năng quên mật khẩu.';
 
     public static function otpResendTooSoon(int $seconds): string
     {
