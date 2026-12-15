@@ -20,8 +20,9 @@ final class ValidateRequestTest extends TestCase
 
         $response = (new ValidateRequest())->handle(
             $request,
-            static fn (Request $request): Response => response()->json($request->all()),
+            static fn(Request $request): Response => response()->json($request->all()),
             ValidateRequestRules::class,
+            'rules',
         );
 
         $this->assertInstanceOf(JsonResponse::class, $response);
@@ -36,8 +37,9 @@ final class ValidateRequestTest extends TestCase
 
         $response = (new ValidateRequest())->handle(
             $request,
-            static fn (Request $request): Response => response()->json($request->query()),
+            static fn(Request $request): Response => response()->json($request->query()),
             ValidateRequestRules::class,
+            'rules',
             'query',
         );
 
@@ -54,8 +56,9 @@ final class ValidateRequestTest extends TestCase
         try {
             (new ValidateRequest())->handle(
                 $request,
-                static fn (): Response => response()->noContent(),
+                static fn(): Response => response()->noContent(),
                 ValidateRequestRules::class,
+                'rules',
             );
 
             $this->fail('Expected validation to fail.');

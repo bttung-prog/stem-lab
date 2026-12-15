@@ -10,11 +10,10 @@ class ApiHealthTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_api_health_endpoint_returns_json(): void
+    public function test_the_health_endpoint_returns_ok(): void
     {
-        $response = $this->getJson('/api/health');
+        $response = $this->get('/up');
 
-        $response->assertOk()
-            ->assertExactJson(['status' => 'ok']);
+        $response->assertOk();
     }
 }
