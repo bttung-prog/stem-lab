@@ -9,6 +9,7 @@ use App\Modules\User\User;
 use App\Modules\User\UserService;
 use App\Utils\ApiException;
 use App\Utils\GenerateCode;
+use App\Utils\GoogleTokenVerifier;
 use App\Utils\JwtHelper;
 use App\Utils\PasswordHelper;
 use Illuminate\Support\Carbon;
@@ -23,6 +24,7 @@ class AuthService
     public function __construct(
         private AuthRepository $authRepository,
         private UserService $userService,
+        private GoogleTokenVerifier $googleTokenVerifier,
     ) {}
 
     public function register(
@@ -45,10 +47,46 @@ class AuthService
     {
         $user = $this->userService->findByUsername($username);
 
-        if (!$user || empty($user->password) || !PasswordHelper::comparePassword($password, $user->password)) {
+        if (!$user) {
             throw new ApiException(401, AuthMessages::INVALID_CREDENTIALS);
         }
 
+        if (empty($user->password) && !empty($user->google_id)) {
+            throw new ApiException(401, AuthMessages::GOOGLE_ACCOUNT_PASSWORD_LOGIN_NOT_ALLOWED);
+        }
+
+        if (empty($user->password) || !PasswordHelper::comparePassword($password, $user->password)) {
+            throw new ApiException(401, AuthMessages::INVALID_CREDENTIALS);
+        }
+
+        return $this->issueTokensForUser($user);
+    }
+
+    public function loginWithGoogle(string $idToken): array
+    {
+        $googleProfile = $this->googleTokenVerifier->verify($idToken);
+
+        $user = $this->userService->findByGoogleId($googleProfile['google_id']);
+
+        if (!$user) {
+            $existingEmailUser = $this->userService->findByEmail($googleProfile['email']);
+
+            if ($existingEmailUser) {
+                $user = $this->userService->linkGoogleId($existingEmailUser->id, $googleProfile['google_id']);
+            } else {
+                $user = $this->userService->createFromGoogle(
+                    googleId: $googleProfile['google_id'],
+                    email: $googleProfile['email'],
+                    fullname: $googleProfile['fullname'],
+                );
+            }
+        }
+
+        return $this->issueTokensForUser($user);
+    }
+
+    private function issueTokensForUser(User $user): array
+    {
         if ($user->status !== UserStatuses::ACTIVE) {
             throw new ApiException(403, AuthMessages::ACCOUNT_INACTIVE_OR_LOCKED);
         }

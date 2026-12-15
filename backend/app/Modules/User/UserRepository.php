@@ -9,11 +9,12 @@ class UserRepository
     public function create(array $data): User
     {
         return User::create([
-            'username' => $data['username'],
-            'email'    => $data['email'],
-            'password' => $data['password'],
-            'fullname' => $data['fullname'],
-            'role'     => $data['role'] ?? Roles::STUDENT,
+            'username'  => $data['username'],
+            'email'     => $data['email'],
+            'google_id' => $data['google_id'] ?? null,
+            'password'  => $data['password'] ?? null,
+            'fullname'  => $data['fullname'],
+            'role'      => $data['role'] ?? Roles::STUDENT,
         ]);
     }
 
@@ -30,6 +31,11 @@ class UserRepository
     public function findByEmail(string $email): ?User
     {
         return User::where('email', $email)->first();
+    }
+
+    public function findByGoogleId(string $googleId): ?User
+    {
+        return User::where('google_id', $googleId)->first();
     }
 
     public function findPassword(int $userId): ?string

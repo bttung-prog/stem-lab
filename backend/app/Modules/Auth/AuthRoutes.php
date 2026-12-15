@@ -14,6 +14,9 @@ Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])
             ->middleware(ValidateRequest::class . ':' . AuthValidator::class . ',login');
 
+        Route::post('/google', [AuthController::class, 'googleLogin'])
+            ->middleware(ValidateRequest::class . ':' . AuthValidator::class . ',googleLogin');
+
         Route::prefix('/forgot-password')->group(function () {
             Route::post('/otp', [AuthController::class, 'requestForgotPasswordOtp'])
                 ->middleware(ValidateRequest::class . ':' . AuthValidator::class . ',requestForgotPasswordOtp');
