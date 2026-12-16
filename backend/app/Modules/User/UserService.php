@@ -5,6 +5,7 @@ namespace App\Modules\User;
 use App\Constants\CommonMessages;
 use App\Constants\Roles;
 use App\Constants\UserMessages;
+use App\Constants\UserStatuses;
 use App\Utils\ApiException;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +48,7 @@ class UserService
                 'password' => $passwordHash,
                 'fullname' => $cleanFullname,
                 'role'     => $cleanRole,
+                'status'   => UserStatuses::ACTIVE,
             ]);
         });
     }
@@ -104,6 +106,7 @@ class UserService
                 'password'  => null,
                 'fullname'  => $cleanFullname,
                 'role'      => trim($role),
+                'status'    => UserStatuses::ACTIVE,
             ]);
         });
     }
