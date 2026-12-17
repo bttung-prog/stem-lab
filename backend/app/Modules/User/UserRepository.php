@@ -3,6 +3,7 @@
 namespace App\Modules\User;
 
 use App\Constants\Roles;
+use App\Constants\UserStatuses;
 
 class UserRepository
 {
@@ -15,6 +16,7 @@ class UserRepository
             'password'  => $data['password'] ?? null,
             'fullname'  => $data['fullname'],
             'role'      => $data['role'] ?? Roles::STUDENT,
+            'status'    => $data['status'] ?? UserStatuses::ACTIVE,
         ]);
     }
 
