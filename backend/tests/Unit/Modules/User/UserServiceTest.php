@@ -222,9 +222,9 @@ class UserServiceTest extends TestCase
             ->andReturn($user);
 
         $this->userRepository
-            ->shouldReceive('updateById')
+            ->shouldReceive('update')
             ->once()
-            ->with(5, ['fullname' => 'New Name'])
+            ->with($user, ['fullname' => 'New Name'])
             ->andReturn($updated);
 
         $this->assertSame($updated, $this->userService->updateFullname(5, '  New Name  '));
@@ -242,9 +242,9 @@ class UserServiceTest extends TestCase
             ->andReturn($user);
 
         $this->userRepository
-            ->shouldReceive('updateById')
+            ->shouldReceive('update')
             ->once()
-            ->with(5, ['password' => 'new-hash'])
+            ->with($user, ['password' => 'new-hash'])
             ->andReturn($user);
 
         $this->assertSame($user, $this->userService->updatePasswordHash(5, 'new-hash'));
@@ -265,10 +265,10 @@ class UserServiceTest extends TestCase
             ->andReturn($user);
 
         $this->userRepository
-            ->shouldReceive('updateById')
+            ->shouldReceive('update')
             ->once()
-            ->withArgs(function (int $userId, array $data) use ($now): bool {
-                return $userId === 5
+            ->withArgs(function (User $targetUser, array $data) use ($user, $now): bool {
+                return $targetUser === $user
                     && isset($data['lastlogin'])
                     && $data['lastlogin']->equalTo($now);
             })
