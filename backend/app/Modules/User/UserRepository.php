@@ -45,9 +45,8 @@ class UserRepository
         return User::where('id', $userId)->value('password');
     }
 
-    public function updateById(int $userId, array $updateData): User
+    public function update(User $user, array $updateData): User
     {
-        $user = User::findOrFail($userId);
         $user->update($updateData);
 
         return $user;

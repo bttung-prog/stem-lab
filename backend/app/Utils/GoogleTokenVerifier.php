@@ -71,10 +71,18 @@ class GoogleTokenVerifier
         ];
     }
 
+    /**
+     * Fetch and cache Google's public keys (JWKS) used to verify Google ID token signatures.
+     */
     private function getGooglePublicKeys(): array
     {
         $jwks = Cache::remember(self::JWKS_CACHE_KEY, self::JWKS_CACHE_TTL_SECONDS, function () {
-            $response = Http::timeout(5)->get(self::JWKS_URL);
+            // Force IPv4 to avoid slow IPv6 DNS/connection fallback delays in cURL
+            $options = defined('CURLOPT_IPRESOLVE')
+                ? ['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]]
+                : [];
+
+            $response = Http::timeout(5)->withOptions($options)->get(self::JWKS_URL);
 
             if (!$response->successful() || !is_array($response->json())) {
                 throw new ApiException(502, AuthMessages::GOOGLE_LOGIN_INVALID_TOKEN);

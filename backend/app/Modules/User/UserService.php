@@ -81,9 +81,9 @@ class UserService
 
     public function linkGoogleId(int $userId, string $googleId): User
     {
-        $this->getById($userId);
+        $user = $this->getById($userId);
 
-        return $this->userRepository->updateById($userId, [
+        return $this->userRepository->update($user, [
             'google_id' => trim($googleId),
         ]);
     }
@@ -143,27 +143,27 @@ class UserService
 
     public function updateFullname(int $userId, string $fullname): User
     {
-        $this->getById($userId);
+        $user = $this->getById($userId);
 
-        return $this->userRepository->updateById($userId, [
+        return $this->userRepository->update($user, [
             'fullname' => trim($fullname),
         ]);
     }
 
     public function updatePasswordHash(int $userId, string $passwordHash): User
     {
-        $this->getById($userId);
+        $user = $this->getById($userId);
 
-        return $this->userRepository->updateById($userId, [
+        return $this->userRepository->update($user, [
             'password' => $passwordHash,
         ]);
     }
 
     public function updateLastLoginAt(int $userId): User
     {
-        $this->getById($userId);
+        $user = $this->getById($userId);
 
-        return $this->userRepository->updateById($userId, [
+        return $this->userRepository->update($user, [
             'lastlogin' => now(),
         ]);
     }
