@@ -1,16 +1,13 @@
 export const HERO_FEATURES = [
   {
-    icon: "🧪",
     label: "Kéo thả trực quan",
     className: "border-primary/30 bg-primary-light/60 text-primary-dark",
   },
   {
-    icon: "⚡",
     label: "Thí nghiệm sinh động",
     className: "border-accent-yellow/50 bg-accent-yellow/15 text-amber-800",
   },
   {
-    icon: "🏆",
     label: "Học qua thực hành",
     className: "border-accent-orange/40 bg-accent-orange/10 text-orange-800",
   },

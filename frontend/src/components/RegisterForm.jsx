@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import GoogleAuthButton from "@/components/GoogleAuthButton";
+import { getApiErrorMessage } from "@/lib/axios";
+import { registerAccount } from "@/services/authService";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -42,33 +46,14 @@ function EyeIcon({ open }) {
   );
 }
 
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.84 14.09a7.12 7.12 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.84Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z"
-      />
-    </svg>
-  );
-}
-
-const USERNAME_REGEX = /^[a-zA-Z0-9._]{3,30}$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,50}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterForm() {
+  const router = useRouter();
+  const redirectTimerRef = useRef(null);
+  const errorAlertRef = useRef(null);
+
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -78,68 +63,98 @@ export default function RegisterForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreePolicy, setAgreePolicy] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [errorTrigger, setErrorTrigger] = useState(0);
+
+  function showError(message) {
+    setErrorMessage(message);
+    setErrorTrigger((count) => count + 1);
+  }
+
+  useEffect(() => {
+    if (errorMessage && errorAlertRef.current) {
+      errorAlertRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [errorMessage, errorTrigger]);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || isCompleted) return;
 
     setErrorMessage("");
     setStatusMessage("");
 
+    const trimmedFullName = fullName.trim();
     const trimmedUsername = username.trim();
     const normalizedEmail = email.trim().toLowerCase();
 
-    if (!fullName.trim()) {
-      setErrorMessage("Vui lòng nhập họ và tên.");
+    if (!trimmedFullName) {
+      showError("Vui lòng nhập họ và tên.");
+      return;
+    }
+
+    if (trimmedFullName.length < 3 || trimmedFullName.length > 100) {
+      showError("Họ và tên phải có từ 3 đến 100 ký tự.");
       return;
     }
 
     if (!trimmedUsername) {
-      setErrorMessage("Vui lòng nhập tên tài khoản.");
+      showError("Vui lòng nhập tên tài khoản.");
       return;
     }
 
     if (!USERNAME_REGEX.test(trimmedUsername)) {
-      setErrorMessage(
-        "Tên tài khoản dài 3–30 ký tự, chỉ gồm chữ không dấu, số, dấu chấm (.) hoặc gạch dưới (_).",
+      showError(
+        "Tên tài khoản dài 3–50 ký tự, chỉ gồm chữ cái không dấu, số và dấu gạch dưới (_).",
       );
       return;
     }
 
     if (!normalizedEmail) {
-      setErrorMessage("Vui lòng nhập email.");
+      showError("Vui lòng nhập email.");
       return;
     }
 
-    if (!EMAIL_REGEX.test(normalizedEmail)) {
-      setErrorMessage("Địa chỉ email không hợp lệ.");
+    if (!EMAIL_REGEX.test(normalizedEmail) || normalizedEmail.length > 255) {
+      showError("Địa chỉ email không hợp lệ.");
       return;
     }
 
     if (!password) {
-      setErrorMessage("Vui lòng nhập mật khẩu.");
+      showError("Vui lòng nhập mật khẩu.");
       return;
     }
 
-    if (password.length < 6) {
-      setErrorMessage("Mật khẩu phải có ít nhất 6 ký tự.");
+    if (password.length < 6 || password.length > 100) {
+      showError("Mật khẩu phải có từ 6 đến 100 ký tự.");
       return;
     }
 
     if (!confirmPassword) {
-      setErrorMessage("Vui lòng nhập lại mật khẩu để xác nhận.");
+      showError("Vui lòng nhập lại mật khẩu để xác nhận.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setErrorMessage("Mật khẩu xác nhận không khớp.");
+      showError("Mật khẩu xác nhận không khớp.");
       return;
     }
 
     if (!agreePolicy) {
-      setErrorMessage(
+      showError(
         "Vui lòng đồng ý với Chính sách bảo vệ dữ liệu cá nhân để tiếp tục.",
       );
       return;
@@ -147,19 +162,35 @@ export default function RegisterForm() {
 
     setIsSubmitting(true);
     try {
-      // TODO: Gọi API đăng ký (POST /api/auth/register) khi kết nối backend
+      const result = await registerAccount({
+        fullname: trimmedFullName,
+        username: trimmedUsername,
+        email: normalizedEmail,
+        password,
+        confirmPassword,
+      });
+
+      setIsCompleted(true);
+      const baseMessage = result?.message || "Đăng ký tài khoản thành công";
       setStatusMessage(
-        "Tính năng đăng ký đang được kết nối với máy chủ. Vui lòng thử lại sau.",
+        `${baseMessage}. Đang chuyển hướng sang trang đăng nhập...`,
+      );
+      redirectTimerRef.current = setTimeout(() => {
+        router.push("/dang-nhap");
+      }, 1500);
+    } catch (error) {
+      showError(
+        getApiErrorMessage(
+          error,
+          "Đăng ký tài khoản thất bại. Vui lòng kiểm tra lại thông tin.",
+        ),
       );
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  function handleThirdPartyNotice(provider) {
-    setErrorMessage("");
-    setStatusMessage(`Đăng ký bằng ${provider} sẽ sớm được kích hoạt.`);
-  }
+  const formDisabled = isSubmitting || isCompleted;
 
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-surface px-6 py-8 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.12)] sm:px-9 sm:py-10">
@@ -191,6 +222,7 @@ export default function RegisterForm() {
       {/* Thông báo lỗi / trạng thái */}
       {errorMessage && (
         <div
+          ref={errorAlertRef}
           role="alert"
           className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
         >
@@ -225,10 +257,11 @@ export default function RegisterForm() {
             type="text"
             autoComplete="name"
             required
+            disabled={formDisabled}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Nhập họ và tên của bạn"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
         </div>
 
@@ -249,10 +282,11 @@ export default function RegisterForm() {
             type="text"
             autoComplete="username"
             required
+            disabled={formDisabled}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="Nhập tên tài khoản"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+            placeholder="Nhập tên tài khoản (chữ, số, dấu _)"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
         </div>
 
@@ -273,10 +307,11 @@ export default function RegisterForm() {
             type="email"
             autoComplete="email"
             required
+            disabled={formDisabled}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Nhập email của bạn"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
         </div>
 
@@ -298,10 +333,11 @@ export default function RegisterForm() {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               required
+              disabled={formDisabled}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
-              className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pr-11 pl-3.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pr-11 pl-3.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
             />
             <button
               type="button"
@@ -332,10 +368,11 @@ export default function RegisterForm() {
               type={showConfirmPassword ? "text" : "password"}
               autoComplete="new-password"
               required
+              disabled={formDisabled}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu của bạn"
-              className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pr-11 pl-3.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="w-full rounded-lg border border-slate-300 bg-surface py-2.5 pr-11 pl-3.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
             />
             <button
               type="button"
@@ -354,12 +391,13 @@ export default function RegisterForm() {
 
         {/* Đồng ý chính sách bảo vệ dữ liệu cá nhân */}
         <label className="flex cursor-pointer items-start gap-2.5 pt-0.5 select-none">
-          <span className="relative mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center">
+          <span className="relative mt-0.75 flex h-4 w-4 shrink-0 items-center justify-center">
             <input
               type="checkbox"
+              disabled={formDisabled}
               checked={agreePolicy}
               onChange={(e) => setAgreePolicy(e.target.checked)}
-              className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-slate-300 bg-surface transition-colors checked:border-primary checked:bg-primary focus:ring-2 focus:ring-primary/25 focus:outline-none"
+              className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-slate-300 bg-surface transition-colors checked:border-primary checked:bg-primary focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:cursor-not-allowed"
             />
             <svg
               viewBox="0 0 16 16"
@@ -392,10 +430,14 @@ export default function RegisterForm() {
         <div className="pt-1">
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={formDisabled}
             className="w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover focus:ring-4 focus:ring-primary/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? "Đang xử lý..." : "Đăng ký"}
+            {isSubmitting
+              ? "Đang xử lý..."
+              : isCompleted
+                ? "Đang chuyển hướng..."
+                : "Đăng ký"}
           </button>
         </div>
       </form>
@@ -419,14 +461,23 @@ export default function RegisterForm() {
       </div>
 
       {/* Đăng ký Google */}
-      <button
-        type="button"
-        onClick={() => handleThirdPartyNotice("Google")}
-        className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-surface px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-slate-50 focus:ring-4 focus:ring-slate-200/70 focus:outline-none"
-      >
-        <GoogleIcon />
-        <span>Đăng ký bằng Google</span>
-      </button>
+      <GoogleAuthButton
+        mode="signup"
+        disabled={formDisabled}
+        onStart={() => {
+          setErrorMessage("");
+          setStatusMessage("");
+        }}
+        onSuccess={(result) => {
+          setStatusMessage(
+            result?.message || "Đăng nhập thành công! Đang chuyển hướng...",
+          );
+        }}
+        onError={(message) => {
+          setStatusMessage("");
+          showError(message);
+        }}
+      />
     </section>
   );
 }
