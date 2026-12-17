@@ -1,5 +1,6 @@
 import { Allura, Roboto } from "next/font/google";
 import SmoothWheelScroll from "@/components/SmoothWheelScroll";
+import { AuthProvider } from "@/contexts/AuthContext";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -25,8 +26,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="vi" className={`${roboto.variable} ${allura.variable}`}>
       <body className="min-h-screen antialiased" suppressHydrationWarning>
-        <SmoothWheelScroll />
-        {children}
+        <AuthProvider>
+          <SmoothWheelScroll />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

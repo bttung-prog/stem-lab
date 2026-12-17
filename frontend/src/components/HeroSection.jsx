@@ -42,9 +42,8 @@ export default function HeroSection() {
             {HERO_FEATURES.map((f) => (
               <li
                 key={f.label}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium sm:text-sm ${f.className}`}
+                className={`inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-medium sm:text-sm ${f.className}`}
               >
-                <span aria-hidden="true">{f.icon}</span>
                 {f.label}
               </li>
             ))}

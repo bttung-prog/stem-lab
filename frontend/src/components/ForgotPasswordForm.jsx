@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { getApiErrorMessage } from "@/lib/axios";
+import {
+  requestForgotPasswordOtp,
+  resetForgotPassword,
+  verifyForgotPasswordOtp,
+} from "@/services/authService";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -43,10 +49,10 @@ function EyeIcon({ open }) {
   );
 }
 
-const USERNAME_REGEX = /^[a-zA-Z0-9._]{3,30}$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,50}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const OTP_REGEX = /^\d{6}$/;
-const DEMO_OTP = "123456";
+const OTP_LENGTH = 8;
+const OTP_REGEX = /^\d{8}$/;
 const RESEND_SECONDS = 60;
 
 const STEP_COPY = {
@@ -56,7 +62,7 @@ const STEP_COPY = {
   },
   otp: {
     title: "Xác thực mã OTP",
-    subtitle: "Nhập mã 6 chữ số đã được gửi tới email của bạn",
+    subtitle: "Nhập mã 8 chữ số đã được gửi tới email của bạn",
   },
   reset: {
     title: "Đặt lại mật khẩu mới",
@@ -115,7 +121,7 @@ export default function ForgotPasswordForm() {
 
     if (!USERNAME_REGEX.test(trimmedUsername)) {
       setErrorMessage(
-        "Tên tài khoản dài 3–30 ký tự, chỉ gồm chữ không dấu, số, dấu chấm (.) hoặc gạch dưới (_).",
+        "Tên tài khoản dài 3–50 ký tự, chỉ gồm chữ cái không dấu, số và dấu gạch dưới (_).",
       );
       return;
     }
@@ -125,21 +131,29 @@ export default function ForgotPasswordForm() {
       return;
     }
 
-    if (!EMAIL_REGEX.test(normalizedEmail)) {
+    if (!EMAIL_REGEX.test(normalizedEmail) || normalizedEmail.length > 255) {
       setErrorMessage("Địa chỉ email không hợp lệ.");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      // TODO: Gọi API gửi OTP (POST /api/auth/forgot-password) khi kết nối backend
+      const result = await requestForgotPasswordOtp({
+        username: trimmedUsername,
+        email: normalizedEmail,
+      });
+
       setUsername(trimmedUsername);
       setEmail(normalizedEmail);
       setOtp("");
       setResendCountdown(RESEND_SECONDS);
       setStep("otp");
       setStatusMessage(
-        `Đã gửi mã OTP đến ${normalizedEmail}. (Chế độ demo: dùng mã ${DEMO_OTP})`,
+        result?.message || `Đã gửi mã OTP 8 chữ số đến ${normalizedEmail}.`,
+      );
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(error, "Không thể gửi mã OTP. Vui lòng thử lại."),
       );
     } finally {
       setIsSubmitting(false);
@@ -161,20 +175,28 @@ export default function ForgotPasswordForm() {
     }
 
     if (!OTP_REGEX.test(trimmedOtp)) {
-      setErrorMessage("Mã OTP phải gồm đúng 6 chữ số.");
+      setErrorMessage(`Mã OTP phải gồm đúng ${OTP_LENGTH} chữ số.`);
       return;
     }
 
     setIsSubmitting(true);
     try {
-      // TODO: Gọi API xác thực OTP (POST /api/auth/verify-otp) khi kết nối backend
-      if (trimmedOtp !== DEMO_OTP) {
-        setErrorMessage("Mã OTP không chính xác. Vui lòng kiểm tra lại.");
-        return;
-      }
+      const result = await verifyForgotPasswordOtp({
+        username,
+        otp: trimmedOtp,
+      });
 
       setStep("reset");
-      setStatusMessage("Xác thực OTP thành công. Hãy nhập mật khẩu mới.");
+      setStatusMessage(
+        result?.message || "Xác thực OTP thành công. Hãy nhập mật khẩu mới.",
+      );
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(
+          error,
+          "Mã OTP không chính xác hoặc đã hết hạn. Vui lòng kiểm tra lại.",
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -187,10 +209,21 @@ export default function ForgotPasswordForm() {
     setStatusMessage("");
     setIsSubmitting(true);
     try {
-      // TODO: Gọi API gửi lại OTP (POST /api/auth/forgot-password) khi kết nối backend
+      const result = await requestForgotPasswordOtp({
+        username,
+        email,
+      });
+      setOtp("");
       setResendCountdown(RESEND_SECONDS);
       setStatusMessage(
-        `Đã gửi lại mã OTP đến ${email}. (Chế độ demo: dùng mã ${DEMO_OTP})`,
+        result?.message || `Đã gửi lại mã OTP 8 chữ số đến ${email}.`,
+      );
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(
+          error,
+          "Không thể gửi lại mã OTP. Vui lòng thử lại sau.",
+        ),
       );
     } finally {
       setIsSubmitting(false);
@@ -216,8 +249,8 @@ export default function ForgotPasswordForm() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setErrorMessage("Mật khẩu mới phải có ít nhất 6 ký tự.");
+    if (newPassword.length < 6 || newPassword.length > 100) {
+      setErrorMessage("Mật khẩu mới phải có từ 6 đến 100 ký tự.");
       return;
     }
 
@@ -233,14 +266,27 @@ export default function ForgotPasswordForm() {
 
     setIsSubmitting(true);
     try {
-      // TODO: Gọi API đặt lại mật khẩu (POST /api/auth/reset-password) khi kết nối backend
+      const result = await resetForgotPassword({
+        username,
+        newPassword,
+        confirmPassword,
+      });
+
       setIsCompleted(true);
+      const baseMessage = result?.message || "Đặt lại mật khẩu thành công";
       setStatusMessage(
-        "Đặt lại mật khẩu thành công! Đang chuyển hướng về trang đăng nhập...",
+        `${baseMessage}. Đang chuyển hướng về trang đăng nhập...`,
       );
       redirectTimerRef.current = setTimeout(() => {
         router.push("/dang-nhap");
       }, 2000);
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(
+          error,
+          "Không thể đặt lại mật khẩu. Vui lòng thử lại.",
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -314,10 +360,11 @@ export default function ForgotPasswordForm() {
               type="text"
               autoComplete="username"
               required
+              disabled={isSubmitting}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Nhập tên tài khoản"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
             />
           </div>
 
@@ -337,10 +384,11 @@ export default function ForgotPasswordForm() {
               type="email"
               autoComplete="email"
               required
+              disabled={isSubmitting}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Nhập email đã đăng ký"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
             />
           </div>
 
@@ -360,9 +408,11 @@ export default function ForgotPasswordForm() {
       {step === "otp" && (
         <form onSubmit={handleVerifyOtp} noValidate className="mt-6 space-y-4">
           <div className="rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-text-secondary">
-            Tài khoản: <span className="font-semibold text-text-primary">{username}</span>
+            Tài khoản:{" "}
+            <span className="font-semibold text-text-primary">{username}</span>
             <br />
-            Email: <span className="font-semibold text-text-primary">{email}</span>
+            Email:{" "}
+            <span className="font-semibold text-text-primary">{email}</span>
           </div>
 
           <div>
@@ -381,21 +431,23 @@ export default function ForgotPasswordForm() {
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
+              maxLength={OTP_LENGTH}
               required
+              disabled={isSubmitting}
               value={otp}
               onChange={(e) =>
-                setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                setOtp(e.target.value.replace(/\D/g, "").slice(0, OTP_LENGTH))
               }
-              placeholder="Nhập 6 chữ số OTP"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-center text-base font-semibold tracking-[0.35em] text-text-primary placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15"
+              placeholder="Nhập 8 chữ số OTP"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-surface px-3.5 py-2.5 text-center text-base font-semibold tracking-[0.25em] text-text-primary placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 outline-none transition-all focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-slate-50"
             />
 
             <div className="mt-2.5 flex items-center justify-between text-xs">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleBackToRequest}
-                className="cursor-pointer font-medium text-text-secondary transition-colors hover:text-text-primary hover:underline"
+                className="cursor-pointer font-medium text-text-secondary transition-colors hover:text-text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ← Sửa thông tin
               </button>
@@ -449,7 +501,7 @@ export default function ForgotPasswordForm() {
                 type={showNewPassword ? "text" : "password"}
                 autoComplete="new-password"
                 required
-                disabled={isCompleted}
+                disabled={isSubmitting || isCompleted}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
@@ -458,7 +510,9 @@ export default function ForgotPasswordForm() {
               <button
                 type="button"
                 onClick={() => setShowNewPassword((prev) => !prev)}
-                aria-label={showNewPassword ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"}
+                aria-label={
+                  showNewPassword ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"
+                }
                 className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:text-text-secondary"
               >
                 <EyeIcon open={showNewPassword} />
@@ -483,7 +537,7 @@ export default function ForgotPasswordForm() {
                 type={showConfirmPassword ? "text" : "password"}
                 autoComplete="new-password"
                 required
-                disabled={isCompleted}
+                disabled={isSubmitting || isCompleted}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"
@@ -522,7 +576,7 @@ export default function ForgotPasswordForm() {
 
       {/* Quay lại đăng nhập */}
       <p className="mt-5 text-center text-sm text-text-secondary">
-        Nhớ mật khẩu rồi?{" "}
+        Nhớ mật khẩu?{" "}
         <Link
           href="/dang-nhap"
           className="font-semibold text-primary transition-colors hover:text-primary-hover hover:underline"
