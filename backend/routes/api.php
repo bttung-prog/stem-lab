@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     require app_path('Modules/Auth/AuthRoutes.php');
+    require app_path('Modules/Grade/GradeRoutes.php');
 
     Route::middleware(Authentication::class)->group(function () {
         require app_path('Modules/User/UserRoutes.php');
