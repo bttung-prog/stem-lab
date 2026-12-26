@@ -1,6 +1,5 @@
 import Link from "next/link";
-import PolicyFeedback from "@/components/PolicyFeedback";
-import ScrollToTopButton from "@/components/ScrollToTopButton";
+import PolicyFeedback from "@/components/common/PolicyFeedback";
 
 export const metadata = {
   title: "Chính sách bảo vệ dữ liệu cá nhân | STEM Lab",
@@ -462,8 +461,6 @@ export default function PrivacyPolicyPage() {
           </article>
         </div>
       </div>
-
-      <ScrollToTopButton />
     </div>
   );
 }

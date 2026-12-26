@@ -27,6 +27,9 @@ function hasScrollableParent(target, deltaY) {
 
 export default function SmoothWheelScroll() {
   useEffect(() => {
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
     let rafId = null;
     let currentY = window.scrollY;
     let targetY = window.scrollY;
@@ -37,6 +40,10 @@ export default function SmoothWheelScroll() {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+    };
+
+    const onMotionChange = (e) => {
+      if (e.matches) stop();
     };
 
     const tick = (now) => {
@@ -58,6 +65,11 @@ export default function SmoothWheelScroll() {
     };
 
     const onWheel = (e) => {
+      // Tôn trọng tùy chọn giảm chuyển động của hệ thống
+      if (reducedMotionQuery.matches) {
+        return;
+      }
+
       // Giữ nguyên thao tác zoom (Ctrl/Cmd + wheel) và cuộn ngang
       if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         return;
@@ -96,6 +108,7 @@ export default function SmoothWheelScroll() {
     window.addEventListener("pointerdown", stop, { passive: true });
     window.addEventListener("touchstart", stop, { passive: true });
     window.addEventListener("keydown", stop, { passive: true });
+    reducedMotionQuery.addEventListener?.("change", onMotionChange);
 
     return () => {
       stop();
@@ -103,6 +116,7 @@ export default function SmoothWheelScroll() {
       window.removeEventListener("pointerdown", stop);
       window.removeEventListener("touchstart", stop);
       window.removeEventListener("keydown", stop);
+      reducedMotionQuery.removeEventListener?.("change", onMotionChange);
     };
   }, []);
 

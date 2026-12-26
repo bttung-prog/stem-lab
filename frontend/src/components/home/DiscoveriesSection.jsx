@@ -1,4 +1,8 @@
 import Image from "next/image";
+import {
+  AtomDecoration,
+  LeafDecoration,
+} from "@/components/icons/ScienceDecorations";
 import { DISCOVERIES } from "@/constants/home";
 
 export default function DiscoveriesSection() {
@@ -8,37 +12,8 @@ export default function DiscoveriesSection() {
       className="relative overflow-hidden border-t border-border/60 bg-background pt-10 pb-14 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20"
     >
       {/* Họa tiết khoa học trang trí mờ ở hai bên */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 100"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="pointer-events-none absolute left-10 top-14 hidden h-20 w-20 text-primary/15 lg:block"
-      >
-        <ellipse cx="50" cy="50" rx="36" ry="14" transform="rotate(30 50 50)" />
-        <ellipse
-          cx="50"
-          cy="50"
-          rx="36"
-          ry="14"
-          transform="rotate(-30 50 50)"
-        />
-        <ellipse cx="50" cy="50" rx="36" ry="14" transform="rotate(90 50 50)" />
-        <circle cx="50" cy="50" r="4" fill="currentColor" />
-      </svg>
-
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 80 80"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="pointer-events-none absolute right-14 top-16 hidden h-16 w-16 text-primary/15 lg:block"
-      >
-        <path d="M18 62C18 32 42 16 64 16c0 24-16 46-46 46Z" />
-        <path d="M18 62 48 32" />
-      </svg>
+      <AtomDecoration className="pointer-events-none absolute left-10 top-14 hidden h-20 w-20 text-primary/15 lg:block" />
+      <LeafDecoration className="pointer-events-none absolute right-14 top-16 hidden h-16 w-16 text-primary/15 lg:block" />
 
       <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Phần tiêu đề */}
@@ -71,7 +46,6 @@ export default function DiscoveriesSection() {
                     alt={item.title}
                     width={2048}
                     height={2048}
-                    loading="eager"
                     sizes="(min-width: 640px) 340px, 90vw"
                     className="h-full w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                   />
