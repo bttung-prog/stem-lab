@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['grade_id', 'name', 'slug', 'description', 'order_index'])]
+#[Fillable(['grade_id', 'name', 'slug', 'description', 'highlights', 'order_index'])]
 class Topic extends Model
 {
     protected function casts(): array
     {
         return [
             'grade_id' => 'integer',
+            'highlights' => 'array',
             'order_index' => 'integer',
         ];
     }
