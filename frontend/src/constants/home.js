@@ -173,7 +173,6 @@ export const DISCOVERIES = [
     title: "Tại sao cầu vồng lại có 7 màu?",
     subtitle: "Ánh sáng trắng thực sự chứa những gì?",
     image: "/images/discoveries/kham-pha1.png",
-    href: "/lop-9",
   },
   {
     id: "sat-bi-gi",
@@ -183,7 +182,6 @@ export const DISCOVERIES = [
     title: "Tại sao sắt để lâu lại bị gỉ?",
     subtitle: "Điều gì đang xảy ra bên trong kim loại?",
     image: "/images/discoveries/kham-pha2.png",
-    href: "/lop-8",
   },
   {
     id: "quang-hop",
@@ -193,7 +191,6 @@ export const DISCOVERIES = [
     title: "Thực vật có thể tự tạo ra thức ăn như thế nào?",
     subtitle: "Điều kỳ diệu gì diễn ra trong những chiếc lá?",
     image: "/images/discoveries/kham-pha3.png",
-    href: "/lop-7",
   },
   {
     id: "nui-lua",
@@ -203,6 +200,5 @@ export const DISCOVERIES = [
     title: "Điều gì khiến núi lửa phun trào?",
     subtitle: "Có gì đang ẩn giấu sâu bên dưới lòng đất?",
     image: "/images/discoveries/kham-pha4.png",
-    href: "/lop-6",
   },
 ];

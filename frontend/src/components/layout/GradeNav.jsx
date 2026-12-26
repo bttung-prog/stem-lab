@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HomeIcon } from "@/components/icons/UiIcons";
 import { GRADES } from "@/constants/grades";
 
 export default function GradeNav() {
@@ -25,15 +26,7 @@ export default function GradeNav() {
             aria-current={pathname === "/" ? "page" : undefined}
             className={itemClass(pathname === "/")}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 1-1.06 1.06l-.97-.97V19.5a1.5 1.5 0 0 1-1.5 1.5h-3a.75.75 0 0 1-.75-.75V16.5h-3v3.75a.75.75 0 0 1-.75.75h-3a1.5 1.5 0 0 1-1.5-1.5v-6.88l-.97.97a.75.75 0 0 1-1.06-1.06l8.69-8.69Z" />
-            </svg>
+            <HomeIcon className="h-5 w-5" />
           </Link>
         </li>
         {GRADES.map((grade) => {

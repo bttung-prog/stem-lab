@@ -1,4 +1,8 @@
 import Image from "next/image";
+import {
+  FlaskDecoration,
+  MoleculeDecoration,
+} from "@/components/icons/ScienceDecorations";
 import { BENEFITS } from "@/constants/home";
 
 export default function BenefitsSection() {
@@ -8,31 +12,8 @@ export default function BenefitsSection() {
       className="relative overflow-hidden bg-background pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-10 lg:pb-16"
     >
       {/* Họa tiết khoa học trang trí mờ ở nền */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 120 120"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="pointer-events-none absolute left-10 top-10 hidden h-24 w-24 text-text-muted/15 lg:block"
-      >
-        <circle cx="24" cy="48" r="7" />
-        <circle cx="62" cy="26" r="7" />
-        <circle cx="92" cy="54" r="7" />
-        <path d="M30 44 56 30M68 31 86 49" />
-      </svg>
-
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 80 120"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="pointer-events-none absolute right-12 top-12 hidden h-24 w-16 text-text-muted/15 lg:block"
-      >
-        <path d="M28 16h24M34 16v30l-18 42a8 8 0 0 0 7.4 11h33.2a8 8 0 0 0 7.4-11L46 46V16" />
-        <path d="M23 76h34" />
-      </svg>
+      <MoleculeDecoration className="pointer-events-none absolute left-10 top-10 hidden h-24 w-24 text-text-muted/15 lg:block" />
+      <FlaskDecoration className="pointer-events-none absolute right-12 top-12 hidden h-24 w-16 text-text-muted/15 lg:block" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Phần tiêu đề */}
@@ -68,7 +49,6 @@ export default function BenefitsSection() {
                       alt={item.title}
                       width={2048}
                       height={2048}
-                      loading="eager"
                       sizes="(min-width: 1024px) 220px, 180px"
                       className="h-44 w-44 object-contain transition-transform duration-300 group-hover:scale-105"
                     />

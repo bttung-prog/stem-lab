@@ -1,4 +1,4 @@
-import GuestOnlyGuard from "@/components/GuestOnlyGuard";
+import GuestOnlyGuard from "@/components/auth/GuestOnlyGuard";
 
 export default function AuthLayout({ children }) {
   return (

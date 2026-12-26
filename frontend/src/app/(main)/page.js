@@ -1,9 +1,8 @@
-import BenefitsSection from "@/components/BenefitsSection";
-import DiscoveriesSection from "@/components/DiscoveriesSection";
-import FeaturesSection from "@/components/FeaturesSection";
-import HeroSection from "@/components/HeroSection";
-import ProblemSolutionSection from "@/components/ProblemSolutionSection";
-import ScrollToTopButton from "@/components/ScrollToTopButton";
+import BenefitsSection from "@/components/home/BenefitsSection";
+import DiscoveriesSection from "@/components/home/DiscoveriesSection";
+import FeaturesSection from "@/components/home/FeaturesSection";
+import HeroSection from "@/components/home/HeroSection";
+import ProblemSolutionSection from "@/components/home/ProblemSolutionSection";
 
 export default function Home() {
   return (
@@ -13,7 +12,6 @@ export default function Home() {
       <BenefitsSection />
       <FeaturesSection />
       <DiscoveriesSection />
-      <ScrollToTopButton />
     </main>
   );
 }

@@ -1,54 +1,6 @@
+import { StemIcon } from "@/components/icons/FeatureIcons";
+import { AtomCoreDecoration } from "@/components/icons/ScienceDecorations";
 import { PLATFORM_FEATURES } from "@/constants/home";
-
-function FeatureIcon({ name }) {
-  const props = {
-    xmlns: "http://www.w3.org/2000/svg",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "2",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    className: "h-5 w-5",
-    "aria-hidden": true,
-  };
-
-  switch (name) {
-    case "flask-gear":
-      return (
-        <svg {...props}>
-          <path d="M9 3h6" />
-          <path d="M10 3v5.6a2 2 0 0 1-.4 1.2L5.2 16a3 3 0 0 0 2.4 4.8h8.8a3 3 0 0 0 2.4-4.8l-4.4-6.2a2 2 0 0 1-.4-1.2V3" />
-          <path d="M7.5 15h9" />
-        </svg>
-      );
-    case "book-bulb":
-      return (
-        <svg {...props}>
-          <path d="M12 7v14" />
-          <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-        </svg>
-      );
-    case "clipboard-steps":
-      return (
-        <svg {...props}>
-          <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-          <path d="m9 12 2 2 4-4" />
-          <path d="M9 17h6" />
-        </svg>
-      );
-    case "quiz-badge":
-    default:
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-          <path d="M12 17h.01" />
-        </svg>
-      );
-  }
-}
 
 function FeatureCard({ item }) {
   const isLeft = item.side === "left";
@@ -62,7 +14,7 @@ function FeatureCard({ item }) {
         <span
           className={`absolute -top-6 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full shadow-sm ring-4 ring-surface ${item.badgeClass}`}
         >
-          <FeatureIcon name={item.icon} />
+          <StemIcon name={item.icon} fallback="quiz-badge" />
         </span>
 
         {/* Chấm kết nối về trung tâm trên desktop */}
@@ -179,39 +131,7 @@ export default function FeaturesSection() {
                 <div className="relative flex h-48 w-48 items-center justify-center rounded-full bg-surface p-2.5 shadow-lg ring-1 ring-border sm:h-52 sm:w-52">
                   <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-emerald-500 via-primary to-teal-800 text-white shadow-inner">
                     {/* Họa tiết nguyên tử mờ bên trong lõi */}
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 120 120"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      className="pointer-events-none absolute inset-0 h-full w-full text-white/20"
-                    >
-                      <ellipse
-                        cx="60"
-                        cy="60"
-                        rx="46"
-                        ry="18"
-                        transform="rotate(30 60 60)"
-                      />
-                      <ellipse
-                        cx="60"
-                        cy="60"
-                        rx="46"
-                        ry="18"
-                        transform="rotate(-30 60 60)"
-                      />
-                      <ellipse
-                        cx="60"
-                        cy="60"
-                        rx="46"
-                        ry="18"
-                        transform="rotate(90 60 60)"
-                      />
-                      <circle cx="24" cy="36" r="3" fill="currentColor" />
-                      <circle cx="96" cy="84" r="3" fill="currentColor" />
-                      <circle cx="88" cy="28" r="2.5" fill="currentColor" />
-                    </svg>
+                    <AtomCoreDecoration className="pointer-events-none absolute inset-0 h-full w-full text-white/20" />
 
                     <span className="relative text-2xl font-black tracking-wider drop-shadow-xs sm:text-3xl">
                       STEMLAB

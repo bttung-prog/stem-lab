@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ChevronDownIcon, LogOutIcon } from "@/components/icons/UiIcons";
 import { useAuth } from "@/contexts/AuthContext";
 
 function getInitials(fullname, username) {
@@ -112,20 +113,12 @@ export default function HeaderAuthMenu() {
         <span className="max-w-[140px] truncate sm:max-w-[180px]">
           {displayName}
         </span>
-        <svg
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+        <ChevronDownIcon
+          strokeWidth={1.8}
           className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${
             menuOpen ? "rotate-180" : ""
           }`}
-        >
-          <path d="m5 7.5 5 5 5-5" />
-        </svg>
+        />
       </button>
 
       {menuOpen && (
@@ -157,20 +150,7 @@ export default function HeaderAuthMenu() {
               onClick={handleLogout}
               className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" x2="9" y1="12" y2="12" />
-              </svg>
+              <LogOutIcon className="h-4 w-4 shrink-0" strokeWidth={1.8} />
               <span>{isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}</span>
             </button>
           </div>

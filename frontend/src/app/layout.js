@@ -1,5 +1,5 @@
 import { Allura, Roboto } from "next/font/google";
-import SmoothWheelScroll from "@/components/SmoothWheelScroll";
+import SmoothWheelScroll from "@/components/common/SmoothWheelScroll";
 import { AuthProvider } from "@/contexts/AuthContext";
 import "./globals.css";
 
