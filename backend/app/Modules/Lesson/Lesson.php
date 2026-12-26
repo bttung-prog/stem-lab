@@ -15,12 +15,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'topic_id',
     'title',
     'slug',
+    'description',
     'thumbnail',
     'objectives',
     'theory_content',
     'tools_materials',
-    'simulation_key',
-    'simulation_config',
+    'activities',
     'is_published',
     'order_index',
 ])]
@@ -30,8 +30,10 @@ class Lesson extends Model
     {
         return [
             'topic_id' => 'integer',
+            'objectives' => 'array',
+            'theory_content' => 'array',
             'tools_materials' => 'array',
-            'simulation_config' => 'array',
+            'activities' => 'array',
             'is_published' => 'boolean',
             'order_index' => 'integer',
         ];

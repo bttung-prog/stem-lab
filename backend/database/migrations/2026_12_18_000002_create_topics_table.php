@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('name', 255);
             $table->string('slug', 255);
             $table->text('description')->nullable();
+            $table->json('highlights')->nullable()->comment('["Nội dung trọng tâm 1", ...]');
             $table->unsignedInteger('order_index')->default(0);
             $table->timestamps();
 
