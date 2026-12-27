@@ -44,5 +44,4 @@ class JwtHelperTest extends TestCase
 
         JwtHelper::verifyRefreshToken($accessToken);
     }
-
 }

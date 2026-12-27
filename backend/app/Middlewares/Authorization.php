@@ -19,7 +19,7 @@ class Authorization
             throw new ApiException(401, AuthMessages::UNAUTHORIZED);
         }
 
-        if (!isset($user->role) || !in_array($user->role, $allowedRoles, true)) {
+        if (! isset($user->role) || ! in_array($user->role, $allowedRoles, true)) {
             throw new ApiException(403, CommonMessages::FORBIDDEN_DEFAULT);
         }
 

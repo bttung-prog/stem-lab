@@ -31,7 +31,7 @@ class AuthMiddlewareTest extends TestCase
         $this->expectExceptionMessage(AuthMessages::UNAUTHORIZED);
         $this->expectExceptionCode(401);
 
-        (new Authentication())->handle(
+        (new Authentication)->handle(
             Request::create('/'),
             static fn (): Response => response()->noContent(),
         );
@@ -44,7 +44,7 @@ class AuthMiddlewareTest extends TestCase
             'HTTP_AUTHORIZATION' => "Bearer {$token}",
         ]);
 
-        $response = (new Authentication())->handle(
+        $response = (new Authentication)->handle(
             $request,
             static fn (Request $request): Response => response()->json([
                 'sub' => $request->user()->sub,

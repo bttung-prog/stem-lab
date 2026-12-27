@@ -44,11 +44,11 @@ class UserService
         return DB::transaction(function () use ($cleanUsername, $cleanEmail, $passwordHash, $cleanFullname, $cleanRole) {
             return $this->userRepository->create([
                 'username' => $cleanUsername,
-                'email'    => $cleanEmail,
+                'email' => $cleanEmail,
                 'password' => $passwordHash,
                 'fullname' => $cleanFullname,
-                'role'     => $cleanRole,
-                'status'   => UserStatuses::ACTIVE,
+                'role' => $cleanRole,
+                'status' => UserStatuses::ACTIVE,
             ]);
         });
     }
@@ -57,7 +57,7 @@ class UserService
     {
         $user = $this->userRepository->findById($userId);
 
-        if (!$user) {
+        if (! $user) {
             throw new ApiException(404, UserMessages::NOT_FOUND);
         }
 
@@ -100,13 +100,13 @@ class UserService
 
         return DB::transaction(function () use ($username, $cleanEmail, $googleId, $cleanFullname, $role) {
             return $this->userRepository->create([
-                'username'  => $username,
-                'email'     => $cleanEmail,
+                'username' => $username,
+                'email' => $cleanEmail,
                 'google_id' => trim($googleId),
-                'password'  => null,
-                'fullname'  => $cleanFullname,
-                'role'      => trim($role),
-                'status'    => UserStatuses::ACTIVE,
+                'password' => null,
+                'fullname' => $cleanFullname,
+                'role' => trim($role),
+                'status' => UserStatuses::ACTIVE,
             ]);
         });
     }
@@ -118,7 +118,7 @@ class UserService
         $base = trim(preg_replace('/_+/', '_', $base) ?? '', '_');
 
         if (strlen($base) < 3) {
-            $base = 'user_' . ($base !== '' ? $base : random_int(100, 999));
+            $base = 'user_'.($base !== '' ? $base : random_int(100, 999));
         }
 
         $base = substr($base, 0, 40);
@@ -128,7 +128,7 @@ class UserService
         while ($this->userRepository->findByUsername($candidate) !== null) {
             $attempt++;
             $suffix = $attempt <= 5 ? (string) random_int(100, 9999) : (string) random_int(10000, 999999);
-            $candidate = substr($base, 0, 50 - strlen($suffix) - 1) . '_' . $suffix;
+            $candidate = substr($base, 0, 50 - strlen($suffix) - 1).'_'.$suffix;
         }
 
         return $candidate;

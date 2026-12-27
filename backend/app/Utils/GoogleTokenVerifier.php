@@ -12,8 +12,11 @@ use Throwable;
 class GoogleTokenVerifier
 {
     private const JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
+
     private const JWKS_CACHE_KEY = 'google_oauth_jwks';
+
     private const JWKS_CACHE_TTL_SECONDS = 3600;
+
     private const VALID_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 
     /**
@@ -47,7 +50,7 @@ class GoogleTokenVerifier
         $emailVerified = $payload->email_verified ?? false;
 
         if (
-            !in_array($issuer, self::VALID_ISSUERS, true)
+            ! in_array($issuer, self::VALID_ISSUERS, true)
             || $audience !== $clientId
             || empty($sub)
             || empty($email)
@@ -66,8 +69,8 @@ class GoogleTokenVerifier
 
         return [
             'google_id' => (string) $sub,
-            'email'     => strtolower(trim((string) $email)),
-            'fullname'  => $fullname,
+            'email' => strtolower(trim((string) $email)),
+            'fullname' => $fullname,
         ];
     }
 
@@ -84,7 +87,7 @@ class GoogleTokenVerifier
 
             $response = Http::timeout(5)->withOptions($options)->get(self::JWKS_URL);
 
-            if (!$response->successful() || !is_array($response->json())) {
+            if (! $response->successful() || ! is_array($response->json())) {
                 throw new ApiException(502, AuthMessages::GOOGLE_LOGIN_INVALID_TOKEN);
             }
 

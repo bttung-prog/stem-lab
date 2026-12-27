@@ -26,7 +26,7 @@ final class ValidateRequest
             default => throw new LogicException("Unsupported validation source: {$source}"),
         };
 
-        if (!is_callable([$rulesClass, $action])) {
+        if (! is_callable([$rulesClass, $action])) {
             throw new LogicException("Validation rules must be defined by {$rulesClass}::{$action}().");
         }
 

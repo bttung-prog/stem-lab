@@ -19,8 +19,11 @@ use Illuminate\Support\Facades\Mail;
 class AuthService
 {
     private const OTP_TTL_MINUTES = 5;
+
     private const OTP_MAX_ATTEMPTS = 5;
+
     private const OTP_RESEND_COOLDOWN_SECONDS = 60;
+
     public function __construct(
         private AuthRepository $authRepository,
         private UserService $userService,
@@ -47,15 +50,15 @@ class AuthService
     {
         $user = $this->userService->findByUsername($username);
 
-        if (!$user) {
+        if (! $user) {
             throw new ApiException(401, AuthMessages::INVALID_CREDENTIALS);
         }
 
-        if (empty($user->password) && !empty($user->google_id)) {
+        if (empty($user->password) && ! empty($user->google_id)) {
             throw new ApiException(401, AuthMessages::GOOGLE_ACCOUNT_PASSWORD_LOGIN_NOT_ALLOWED);
         }
 
-        if (empty($user->password) || !PasswordHelper::comparePassword($password, $user->password)) {
+        if (empty($user->password) || ! PasswordHelper::comparePassword($password, $user->password)) {
             throw new ApiException(401, AuthMessages::INVALID_CREDENTIALS);
         }
 
@@ -68,7 +71,7 @@ class AuthService
 
         $user = $this->userService->findByGoogleId($googleProfile['google_id']);
 
-        if (!$user) {
+        if (! $user) {
             $existingEmailUser = $this->userService->findByEmail($googleProfile['email']);
 
             if ($existingEmailUser) {
@@ -92,7 +95,7 @@ class AuthService
         }
 
         $claims = [
-            'sub'  => $user->id,
+            'sub' => $user->id,
             'role' => $user->role,
         ];
 
@@ -103,8 +106,8 @@ class AuthService
         $updatedUser = $this->userService->updateLastLoginAt($user->id);
 
         return [
-            'user'         => $updatedUser,
-            'accessToken'  => $accessToken,
+            'user' => $updatedUser,
+            'accessToken' => $accessToken,
             'refreshToken' => $refreshToken,
         ];
     }
@@ -118,7 +121,7 @@ class AuthService
         $claims = JwtHelper::verifyRefreshToken($refreshToken);
 
         $storedToken = $this->authRepository->findRefreshToken($refreshToken);
-        if (!$storedToken || Carbon::parse($storedToken->expires_at)->isPast()) {
+        if (! $storedToken || Carbon::parse($storedToken->expires_at)->isPast()) {
             if ($storedToken) {
                 $this->authRepository->deleteRefreshToken($refreshToken);
             }
@@ -132,7 +135,7 @@ class AuthService
         }
 
         $newClaims = [
-            'sub'  => $user->id,
+            'sub' => $user->id,
             'role' => $user->role,
         ];
 
@@ -142,14 +145,14 @@ class AuthService
         $this->authRepository->createRefreshToken($user->id, $newRefreshToken);
 
         return [
-            'accessToken'  => $newAccessToken,
+            'accessToken' => $newAccessToken,
             'refreshToken' => $newRefreshToken,
         ];
     }
 
     public function logout(?string $refreshToken): void
     {
-        if (!empty($refreshToken)) {
+        if (! empty($refreshToken)) {
             $this->authRepository->deleteRefreshToken($refreshToken);
         }
     }
@@ -158,7 +161,7 @@ class AuthService
     {
         $currentPasswordHash = $this->userService->getPasswordHash($userId);
 
-        if (empty($currentPasswordHash) || !PasswordHelper::comparePassword($oldPassword, $currentPasswordHash)) {
+        if (empty($currentPasswordHash) || ! PasswordHelper::comparePassword($oldPassword, $currentPasswordHash)) {
             throw new ApiException(400, UserMessages::OLD_PASSWORD_INCORRECT);
         }
 
@@ -174,7 +177,7 @@ class AuthService
         $cleanEmail = strtolower(trim($email));
         $user = $this->userService->findByUsername($username);
 
-        if (!$user || strtolower($user->email) !== $cleanEmail) {
+        if (! $user || strtolower($user->email) !== $cleanEmail) {
             throw new ApiException(404, AuthMessages::USER_NOT_FOUND);
         }
 
@@ -198,7 +201,7 @@ class AuthService
         );
 
         Mail::raw(
-            "Mã OTP đặt lại mật khẩu của bạn là: {$otp}\nMã có hiệu lực trong " . self::OTP_TTL_MINUTES . " phút. Không chia sẻ mã này cho bất kỳ ai.",
+            "Mã OTP đặt lại mật khẩu của bạn là: {$otp}\nMã có hiệu lực trong ".self::OTP_TTL_MINUTES.' phút. Không chia sẻ mã này cho bất kỳ ai.',
             function ($message) use ($cleanEmail) {
                 $message->to($cleanEmail)
                     ->subject('Mã OTP đặt lại mật khẩu - STEM Lab');
@@ -209,12 +212,12 @@ class AuthService
     public function verifyForgotPasswordOtp(string $username, string $otp): void
     {
         $user = $this->userService->findByUsername($username);
-        if (!$user) {
+        if (! $user) {
             throw new ApiException(404, AuthMessages::USER_NOT_FOUND);
         }
 
         $record = $this->authRepository->findForgotPasswordOtpByUserId($user->id);
-        if (!$record) {
+        if (! $record) {
             throw new ApiException(400, AuthMessages::INVALID_OR_EXPIRED_OTP);
         }
 
@@ -224,7 +227,7 @@ class AuthService
         }
 
         $otpHash = hash('sha256', trim($otp));
-        if (!hash_equals($record->otp, $otpHash)) {
+        if (! hash_equals($record->otp, $otpHash)) {
             $this->authRepository->incrementForgotPasswordOtpAttempts($user->id);
 
             if ($record->attempts + 1 >= self::OTP_MAX_ATTEMPTS) {
@@ -240,12 +243,12 @@ class AuthService
     public function resetPassword(string $username, string $newPassword): void
     {
         $user = $this->userService->findByUsername($username);
-        if (!$user) {
+        if (! $user) {
             throw new ApiException(404, AuthMessages::USER_NOT_FOUND);
         }
 
         $record = $this->authRepository->findForgotPasswordOtpByUserId($user->id);
-        if (!$record || $record->verified_at === null) {
+        if (! $record || $record->verified_at === null) {
             throw new ApiException(400, AuthMessages::INVALID_OR_EXPIRED_OTP);
         }
 

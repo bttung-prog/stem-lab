@@ -32,7 +32,7 @@ class AuthRepository
     {
         return RefreshToken::where('user_id', $userId)->delete();
     }
-    
+
     // ===== Forgot Password OTP =====
     public function upsertForgotPasswordOtp(
         int $userId,
@@ -43,10 +43,10 @@ class AuthRepository
         return ForgotPasswordOtp::updateOrCreate(
             ['user_id' => $userId],
             [
-                'email'       => $email,
-                'otp'         => $otpHash,
-                'expires_at'  => $expiresAt,
-                'attempts'    => 0,
+                'email' => $email,
+                'otp' => $otpHash,
+                'expires_at' => $expiresAt,
+                'attempts' => 0,
                 'verified_at' => null,
             ]
         );

@@ -18,6 +18,7 @@ use Tests\TestCase;
 class UserServiceTest extends TestCase
 {
     private UserRepository&MockInterface $userRepository;
+
     private UserService $userService;
 
     protected function setUp(): void
@@ -121,7 +122,7 @@ class UserServiceTest extends TestCase
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(static fn(callable $callback) => $callback());
+            ->andReturnUsing(static fn (callable $callback) => $callback());
 
         $this->userRepository
             ->shouldReceive('create')

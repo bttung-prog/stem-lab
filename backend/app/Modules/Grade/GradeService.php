@@ -4,8 +4,8 @@ namespace App\Modules\Grade;
 
 use App\Constants\GradeMessages;
 use App\Utils\ApiException;
+use App\Utils\SlugHelper;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Str;
 
 class GradeService
 {
@@ -16,7 +16,7 @@ class GradeService
     public function create(string $name, ?int $orderIndex = null): Grade
     {
         $cleanName = trim($name);
-        $slug = $this->generateSlug($cleanName);
+        $slug = SlugHelper::generate($cleanName, GradeMessages::INVALID_NAME);
 
         if ($this->gradeRepository->findByName($cleanName) !== null) {
             throw new ApiException(409, GradeMessages::NAME_EXISTS);
@@ -44,7 +44,7 @@ class GradeService
     {
         $grade = $this->gradeRepository->findById($gradeId);
 
-        if (!$grade) {
+        if (! $grade) {
             throw new ApiException(404, GradeMessages::NOT_FOUND);
         }
 
@@ -58,7 +58,7 @@ class GradeService
 
         if (array_key_exists('name', $data)) {
             $cleanName = trim((string) $data['name']);
-            $slug = $this->generateSlug($cleanName);
+            $slug = SlugHelper::generate($cleanName, GradeMessages::INVALID_NAME);
 
             if ($this->gradeRepository->findByName($cleanName, $grade->id) !== null) {
                 throw new ApiException(409, GradeMessages::NAME_EXISTS);
@@ -92,16 +92,5 @@ class GradeService
         }
 
         $this->gradeRepository->delete($grade);
-    }
-
-    private function generateSlug(string $name): string
-    {
-        $slug = Str::slug($name);
-
-        if ($slug === '') {
-            throw new ApiException(422, GradeMessages::INVALID_NAME);
-        }
-
-        return $slug;
     }
 }

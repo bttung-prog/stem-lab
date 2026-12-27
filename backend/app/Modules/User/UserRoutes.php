@@ -9,5 +9,5 @@ Route::prefix('users')->group(function () {
     Route::get('/me', [UserController::class, 'getMe']);
 
     Route::patch('/me', [UserController::class, 'updateMe'])
-        ->middleware(ValidateRequest::class . ':' . UserValidator::class . ',updateMe');
+        ->middleware(ValidateRequest::class.':'.UserValidator::class.',updateMe');
 });

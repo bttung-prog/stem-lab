@@ -10,13 +10,13 @@ class UserRepository
     public function create(array $data): User
     {
         return User::create([
-            'username'  => $data['username'],
-            'email'     => $data['email'],
+            'username' => $data['username'],
+            'email' => $data['email'],
             'google_id' => $data['google_id'] ?? null,
-            'password'  => $data['password'] ?? null,
-            'fullname'  => $data['fullname'],
-            'role'      => $data['role'] ?? Roles::STUDENT,
-            'status'    => $data['status'] ?? UserStatuses::ACTIVE,
+            'password' => $data['password'] ?? null,
+            'fullname' => $data['fullname'],
+            'role' => $data['role'] ?? Roles::STUDENT,
+            'status' => $data['status'] ?? UserStatuses::ACTIVE,
         ]);
     }
 
