@@ -15,23 +15,15 @@ final class TopicController
 
     public function create(Request $request): JsonResponse
     {
-        $orderIndex = $request->has('order_index') && $request->input('order_index') !== null
+        $orderIndex = $request->input('order_index') !== null
             ? (int) $request->input('order_index')
-            : null;
-
-        $description = $request->has('description') && $request->input('description') !== null
-            ? (string) $request->input('description')
-            : null;
-
-        $highlights = $request->has('highlights') && $request->input('highlights') !== null
-            ? (array) $request->input('highlights')
             : null;
 
         $topic = $this->topicService->create(
             gradeId: (int) $request->input('grade_id'),
             name: (string) $request->input('name'),
-            description: $description,
-            highlights: $highlights,
+            description: $request->input('description'),
+            highlights: $request->input('highlights'),
             orderIndex: $orderIndex,
         );
 

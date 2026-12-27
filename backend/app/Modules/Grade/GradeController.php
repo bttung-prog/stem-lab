@@ -15,12 +15,12 @@ final class GradeController
 
     public function create(Request $request): JsonResponse
     {
-        $orderIndex = $request->has('order_index') && $request->input('order_index') !== null
+        $orderIndex = $request->input('order_index') !== null
             ? (int) $request->input('order_index')
             : null;
 
         $grade = $this->gradeService->create(
-            name: $request->input('name'),
+            name: (string) $request->input('name'),
             orderIndex: $orderIndex,
         );
 
