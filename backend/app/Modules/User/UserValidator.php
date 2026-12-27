@@ -15,9 +15,9 @@ final class UserValidator
     {
         return [
             'fullname.required' => 'Họ và tên là bắt buộc',
-            'fullname.string'   => 'Họ và tên phải là chuỗi ký tự',
-            'fullname.min'      => 'Họ và tên phải có ít nhất 3 ký tự',
-            'fullname.max'      => 'Họ và tên không được vượt quá 100 ký tự',
+            'fullname.string' => 'Họ và tên phải là chuỗi ký tự',
+            'fullname.min' => 'Họ và tên phải có ít nhất 3 ký tự',
+            'fullname.max' => 'Họ và tên không được vượt quá 100 ký tự',
         ];
     }
 }

@@ -15,6 +15,7 @@ use Tests\TestCase;
 class GradeServiceTest extends TestCase
 {
     private GradeRepository&MockInterface $gradeRepository;
+
     private GradeService $gradeService;
 
     protected function setUp(): void

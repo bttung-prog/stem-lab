@@ -14,14 +14,14 @@ Route::prefix('grades')->group(function () {
 
     Route::middleware([
         Authentication::class,
-        Authorization::class . ':' . Roles::ADMIN,
+        Authorization::class.':'.Roles::ADMIN,
     ])->group(function () {
         Route::post('/', [GradeController::class, 'create'])
-            ->middleware(ValidateRequest::class . ':' . GradeValidator::class . ',create');
+            ->middleware(ValidateRequest::class.':'.GradeValidator::class.',create');
 
         Route::patch('/{id}', [GradeController::class, 'update'])
             ->whereNumber('id')
-            ->middleware(ValidateRequest::class . ':' . GradeValidator::class . ',update');
+            ->middleware(ValidateRequest::class.':'.GradeValidator::class.',update');
 
         Route::delete('/{id}', [GradeController::class, 'delete'])
             ->whereNumber('id');

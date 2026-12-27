@@ -18,9 +18,9 @@ final class ValidateRequestTest extends TestCase
             'ignored' => 'value',
         ]);
 
-        $response = (new ValidateRequest())->handle(
+        $response = (new ValidateRequest)->handle(
             $request,
-            static fn(Request $request): Response => response()->json($request->all()),
+            static fn (Request $request): Response => response()->json($request->all()),
             ValidateRequestRules::class,
             'rules',
         );
@@ -35,9 +35,9 @@ final class ValidateRequestTest extends TestCase
     {
         $request = Request::create('/test?email=user@example.com&ignored=value');
 
-        $response = (new ValidateRequest())->handle(
+        $response = (new ValidateRequest)->handle(
             $request,
-            static fn(Request $request): Response => response()->json($request->query()),
+            static fn (Request $request): Response => response()->json($request->query()),
             ValidateRequestRules::class,
             'rules',
             'query',
@@ -54,9 +54,9 @@ final class ValidateRequestTest extends TestCase
         $request = Request::create('/test', 'POST', ['email' => 'invalid']);
 
         try {
-            (new ValidateRequest())->handle(
+            (new ValidateRequest)->handle(
                 $request,
-                static fn(): Response => response()->noContent(),
+                static fn (): Response => response()->noContent(),
                 ValidateRequestRules::class,
                 'rules',
             );

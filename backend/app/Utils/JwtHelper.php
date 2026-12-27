@@ -39,7 +39,7 @@ final class JwtHelper
         $now = time();
         $ttl = config("jwt.{$type}_ttl");
 
-        if (!is_int($ttl) || $ttl < 1) {
+        if (! is_int($ttl) || $ttl < 1) {
             throw new LogicException("JWT {$type} TTL must be a positive integer.");
         }
 
@@ -88,7 +88,7 @@ final class JwtHelper
     {
         $secret = config("jwt.{$type}_secret");
 
-        if (!is_string($secret) || strlen($secret) < 32) {
+        if (! is_string($secret) || strlen($secret) < 32) {
             throw new LogicException("JWT {$type} secret must be at least 32 characters.");
         }
 

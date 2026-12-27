@@ -15,7 +15,7 @@ class Authentication
     {
         $authHeader = $request->header('Authorization');
 
-        if (!is_string($authHeader) || !preg_match('/\ABearer\s+(\S+)\z/i', $authHeader, $matches)) {
+        if (! is_string($authHeader) || ! preg_match('/\ABearer\s+(\S+)\z/i', $authHeader, $matches)) {
             throw new ApiException(401, AuthMessages::UNAUTHORIZED);
         }
 

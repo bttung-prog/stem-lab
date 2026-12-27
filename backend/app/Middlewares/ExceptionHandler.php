@@ -26,11 +26,11 @@ final class ExceptionHandler
         $context = [
             'statusCode' => $statusCode,
             'method' => $request->method(),
-            'path' => '/' . ltrim($request->path(), '/'),
+            'path' => '/'.ltrim($request->path(), '/'),
             'message' => $err->getMessage(),
         ];
 
-        if ($err instanceof ApiException && !empty($err->errors)) {
+        if ($err instanceof ApiException && ! empty($err->errors)) {
             $context['errors'] = $err->errors;
         }
 

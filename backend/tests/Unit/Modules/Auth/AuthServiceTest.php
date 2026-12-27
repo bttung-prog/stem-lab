@@ -25,7 +25,9 @@ use Tests\TestCase;
 class AuthServiceTest extends TestCase
 {
     private AuthRepository&MockInterface $authRepository;
+
     private UserService&MockInterface $userService;
+
     private AuthService $authService;
 
     protected function setUp(): void
@@ -137,8 +139,8 @@ class AuthServiceTest extends TestCase
         $this->authRepository
             ->shouldReceive('createRefreshToken')
             ->once()
-            ->withArgs(fn(int $userId, string $token): bool => $userId === $user->id && $token !== '')
-            ->andReturn(new RefreshToken());
+            ->withArgs(fn (int $userId, string $token): bool => $userId === $user->id && $token !== '')
+            ->andReturn(new RefreshToken);
 
         $this->userService
             ->shouldReceive('updateLastLoginAt')
@@ -256,8 +258,8 @@ class AuthServiceTest extends TestCase
         $this->authRepository
             ->shouldReceive('createRefreshToken')
             ->once()
-            ->withArgs(fn(int $userId, string $newToken): bool => $userId === 1 && $newToken !== $oldToken)
-            ->andReturn(new RefreshToken());
+            ->withArgs(fn (int $userId, string $newToken): bool => $userId === 1 && $newToken !== $oldToken)
+            ->andReturn(new RefreshToken);
 
         $result = $this->authService->refreshToken($oldToken);
 
@@ -309,12 +311,12 @@ class AuthServiceTest extends TestCase
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(static fn(callable $callback) => $callback());
+            ->andReturnUsing(static fn (callable $callback) => $callback());
 
         $this->userService
             ->shouldReceive('updatePasswordHash')
             ->once()
-            ->withArgs(fn(int $userId, string $hash): bool => $userId === 1 && PasswordHelper::comparePassword('newpass123', $hash))
+            ->withArgs(fn (int $userId, string $hash): bool => $userId === 1 && PasswordHelper::comparePassword('newpass123', $hash))
             ->andReturn($this->makeUser());
 
         $this->authRepository
@@ -349,7 +351,7 @@ class AuthServiceTest extends TestCase
         Carbon::setTestNow($now);
 
         $user = $this->makeUser(email: 'alice@example.com');
-        $existingOtp = new ForgotPasswordOtp();
+        $existingOtp = new ForgotPasswordOtp;
         $existingOtp->updated_at = $now->copy()->subSeconds(20);
 
         $this->userService
@@ -402,7 +404,7 @@ class AuthServiceTest extends TestCase
                     && strlen($otpHash) === 64
                     && $expiresAt->equalTo($now->copy()->addMinutes(5));
             })
-            ->andReturn(new ForgotPasswordOtp());
+            ->andReturn(new ForgotPasswordOtp);
 
         $sentBody = null;
         Mail::shouldReceive('raw')
@@ -540,12 +542,12 @@ class AuthServiceTest extends TestCase
 
         DB::shouldReceive('transaction')
             ->once()
-            ->andReturnUsing(static fn(callable $callback) => $callback());
+            ->andReturnUsing(static fn (callable $callback) => $callback());
 
         $this->userService
             ->shouldReceive('updatePasswordHash')
             ->once()
-            ->withArgs(fn(int $userId, string $hash): bool => $userId === $user->id && PasswordHelper::comparePassword('newpass123', $hash))
+            ->withArgs(fn (int $userId, string $hash): bool => $userId === $user->id && PasswordHelper::comparePassword('newpass123', $hash))
             ->andReturn($user);
 
         $this->authRepository
