@@ -513,7 +513,7 @@ class TopicCrudTest extends TestCase
             ->assertStatus(422)
             ->assertJsonStructure(['errors' => ['highlights.0']]);
 
-        $tooManyHighlights = array_map(fn(int $i) => "Mục {$i}", range(1, 21));
+        $tooManyHighlights = array_map(fn (int $i) => "Mục {$i}", range(1, 21));
 
         $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
             ->patchJson("/api/v1/topics/{$topic->id}", ['highlights' => $tooManyHighlights])
