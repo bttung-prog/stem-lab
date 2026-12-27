@@ -5,6 +5,7 @@ namespace Tests\Unit\Modules\User;
 use App\Constants\CommonMessages;
 use App\Constants\Roles;
 use App\Constants\UserMessages;
+use App\Constants\UserStatuses;
 use App\Modules\User\User;
 use App\Modules\User\UserRepository;
 use App\Modules\User\UserService;
@@ -133,6 +134,7 @@ class UserServiceTest extends TestCase
                 'password' => 'hashed-password',
                 'fullname' => 'Alice Nguyen',
                 'role' => Roles::STUDENT,
+                'status' => UserStatuses::ACTIVE,
             ])
             ->andReturn($createdUser);
 

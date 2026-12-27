@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Constants\AuthMessages;
+use DomainException;
 use Firebase\JWT\ExpiredException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -56,11 +57,13 @@ final class JwtHelper
 
     private static function verifyToken(string $token, string $type): stdClass
     {
+        $key = new Key(self::secret($type), self::ALGORITHM);
+
         try {
-            $claims = JWT::decode($token, new Key(self::secret($type), self::ALGORITHM));
+            $claims = JWT::decode($token, $key);
         } catch (ExpiredException $exception) {
             throw new ApiException(401, self::invalidTokenMessage($type, true), previous: $exception);
-        } catch (UnexpectedValueException $exception) {
+        } catch (DomainException|UnexpectedValueException $exception) {
             throw new ApiException(401, self::invalidTokenMessage($type), previous: $exception);
         }
 

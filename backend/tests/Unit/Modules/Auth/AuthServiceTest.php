@@ -13,6 +13,7 @@ use App\Modules\Auth\RefreshToken;
 use App\Modules\User\User;
 use App\Modules\User\UserService;
 use App\Utils\ApiException;
+use App\Utils\GoogleTokenVerifier;
 use App\Utils\JwtHelper;
 use App\Utils\PasswordHelper;
 use Illuminate\Support\Carbon;
@@ -27,6 +28,8 @@ class AuthServiceTest extends TestCase
     private AuthRepository&MockInterface $authRepository;
 
     private UserService&MockInterface $userService;
+
+    private GoogleTokenVerifier&MockInterface $googleTokenVerifier;
 
     private AuthService $authService;
 
@@ -44,7 +47,12 @@ class AuthServiceTest extends TestCase
 
         $this->authRepository = Mockery::mock(AuthRepository::class);
         $this->userService = Mockery::mock(UserService::class);
-        $this->authService = new AuthService($this->authRepository, $this->userService);
+        $this->googleTokenVerifier = Mockery::mock(GoogleTokenVerifier::class);
+        $this->authService = new AuthService(
+            $this->authRepository,
+            $this->userService,
+            $this->googleTokenVerifier,
+        );
     }
 
     protected function tearDown(): void
