@@ -6,7 +6,8 @@ const DAMPING = 7.5; // Nhỏ hơn -> trôi dài hơn; lớn hơn -> dừng gọ
 const WHEEL_MULTIPLIER = 1;
 
 function hasScrollableParent(target, deltaY) {
-  let node = target instanceof Element ? target : null;
+  let node =
+    target instanceof Element ? target : (target?.parentElement ?? null);
   while (node && node !== document.body && node !== document.documentElement) {
     const style = window.getComputedStyle(node);
     const overflowY = style.overflowY;
@@ -14,6 +15,13 @@ function hasScrollableParent(target, deltaY) {
       (overflowY === "auto" || overflowY === "scroll") &&
       node.scrollHeight > node.clientHeight
     ) {
+      if (
+        style.overscrollBehaviorY === "contain" ||
+        style.overscrollBehaviorY === "none"
+      ) {
+        return true;
+      }
+
       const canScrollDown =
         deltaY > 0 &&
         node.scrollTop + node.clientHeight < node.scrollHeight - 1;
@@ -80,6 +88,7 @@ export default function SmoothWheelScroll() {
       else if (e.deltaMode === 2) deltaY *= window.innerHeight;
 
       if (hasScrollableParent(e.target, deltaY)) {
+        stop();
         return;
       }
 
