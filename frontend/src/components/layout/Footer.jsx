@@ -1,21 +1,63 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import {
   FacebookIcon,
   InfoCircleIcon,
   MailIcon,
   YouTubeIcon,
 } from "@/components/icons/UiIcons";
-import { GRADES } from "@/constants/grades";
+import { getGradeHref, getGrades } from "@/services/gradeService";
 
 const CONTACT_EMAIL = "info@stemlab.com";
 
-const EXPLORE_LINKS = [
-  { label: "Trang chủ", href: "/" },
-  ...GRADES.map((grade) => ({ label: `Lớp ${grade}`, href: `/lop-${grade}` })),
-];
-
 export default function Footer() {
+  const [grades, setGrades] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  const handleRetry = useCallback(async () => {
+    setIsLoading(true);
+    setHasError(false);
+
+    try {
+      const result = await getGrades({ force: true });
+      setGrades(Array.isArray(result?.data) ? result.data : []);
+    } catch {
+      setGrades([]);
+      setHasError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    getGrades()
+      .then((result) => {
+        if (!active) return;
+        setGrades(Array.isArray(result?.data) ? result.data : []);
+        setHasError(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setGrades([]);
+        setHasError(true);
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <footer className="bg-primary-dark text-white">
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
@@ -79,16 +121,50 @@ export default function Footer() {
           <div>
             <h2 className="text-lg font-bold">Khám phá</h2>
             <ul className="mt-2 space-y-1">
-              {EXPLORE_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-emerald-100/90 transition-colors hover:text-white"
+              <li>
+                <Link
+                  href="/"
+                  className="text-sm text-emerald-100/90 transition-colors hover:text-white"
+                >
+                  Trang chủ
+                </Link>
+              </li>
+
+              {isLoading &&
+                Array.from({ length: 4 }, (_, index) => (
+                  <li
+                    key={`footer-grade-skeleton-${index}`}
+                    aria-hidden="true"
+                    className="py-1"
                   >
-                    {link.label}
-                  </Link>
+                    <span className="block h-3.5 w-14 animate-pulse rounded bg-white/20" />
+                  </li>
+                ))}
+
+              {!isLoading && hasError && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleRetry}
+                    className="cursor-pointer text-xs text-emerald-100/80 underline underline-offset-2 transition-colors hover:text-white"
+                  >
+                    Không tải được danh sách lớp - Thử lại
+                  </button>
                 </li>
-              ))}
+              )}
+
+              {!isLoading &&
+                !hasError &&
+                grades.map((grade) => (
+                  <li key={grade.id}>
+                    <Link
+                      href={getGradeHref(grade.slug)}
+                      className="text-sm text-emerald-100/90 transition-colors hover:text-white"
+                    >
+                      {grade.name}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
 
