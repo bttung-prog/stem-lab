@@ -4,6 +4,7 @@ namespace Tests\Feature\Lesson;
 
 use App\Constants\AuthMessages;
 use App\Constants\CommonMessages;
+use App\Constants\GradeMessages;
 use App\Constants\LessonMessages;
 use App\Constants\Roles;
 use App\Constants\TopicMessages;
@@ -666,6 +667,214 @@ class LessonCrudTest extends TestCase
 
         $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
             ->deleteJson('/api/v1/lessons/99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => LessonMessages::NOT_FOUND]);
+    }
+
+    public function test_get_all_supports_grade_id_search_and_returns_questions_count_topic_and_grade(): void
+    {
+        $grade6 = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
+        $grade7 = Grade::create(['name' => 'Lớp 7', 'slug' => 'lop-7', 'order_index' => 2]);
+
+        $g6Topic = Topic::create(['grade_id' => $grade6->id, 'name' => 'Quang học 6', 'slug' => 'quang-hoc-6', 'order_index' => 1]);
+        $g7Topic = Topic::create(['grade_id' => $grade7->id, 'name' => 'Điện học 7', 'slug' => 'dien-hoc-7', 'order_index' => 1]);
+
+        $g6Published = Lesson::create([
+            'topic_id' => $g6Topic->id,
+            'title' => 'Bài 1: Mạch điện ánh sáng',
+            'slug' => 'bai-1-mach-dien-anh-sang',
+            'is_published' => true,
+            'order_index' => 1,
+        ]);
+        $g6Draft = Lesson::create([
+            'topic_id' => $g6Topic->id,
+            'title' => 'Bài 2: Phản xạ ánh sáng',
+            'slug' => 'bai-2-phan-xa-anh-sang',
+            'is_published' => false,
+            'order_index' => 2,
+        ]);
+        $g7Published = Lesson::create([
+            'topic_id' => $g7Topic->id,
+            'title' => 'Bài 1: Mạch điện đơn giản',
+            'slug' => 'bai-1-mach-dien-don-gian',
+            'is_published' => true,
+            'order_index' => 1,
+        ]);
+
+        Question::create(['lesson_id' => $g6Published->id, 'content' => 'Câu 1', 'order_index' => 1]);
+        Question::create(['lesson_id' => $g6Published->id, 'content' => 'Câu 2', 'order_index' => 2]);
+
+        $byGrade6Admin = $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/lessons?grade_id={$grade6->id}")
+            ->assertOk();
+
+        $this->assertSame([$g6Published->id, $g6Draft->id], array_column($byGrade6Admin->json('data'), 'id'));
+        $this->assertSame(2, $byGrade6Admin->json('data.0.questions_count'));
+        $this->assertSame(0, $byGrade6Admin->json('data.1.questions_count'));
+        $this->assertSame([
+            'id' => $g6Topic->id,
+            'grade_id' => $grade6->id,
+            'name' => 'Quang học 6',
+            'slug' => 'quang-hoc-6',
+        ], $byGrade6Admin->json('data.0.topic'));
+        $this->assertSame([
+            'id' => $grade6->id,
+            'name' => 'Lớp 6',
+            'slug' => 'lop-6',
+        ], $byGrade6Admin->json('data.0.grade'));
+
+        // Public filter by grade_id hides drafts
+        $this->flushHeaders();
+        $byGrade6Public = $this->getJson("/api/v1/lessons?grade_id={$grade6->id}")
+            ->assertOk();
+        $this->assertSame([$g6Published->id], array_column($byGrade6Public->json('data'), 'id'));
+
+        // Search across all grades
+        $searchMachDien = $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson('/api/v1/lessons?search=Mạch điện')
+            ->assertOk();
+        $this->assertSame([$g6Published->id, $g7Published->id], array_column($searchMachDien->json('data'), 'id'));
+
+        // Combined grade_id + search
+        $combined = $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/lessons?grade_id={$grade7->id}&search=Mạch điện")
+            ->assertOk();
+        $this->assertSame([$g7Published->id], array_column($combined->json('data'), 'id'));
+
+        // Nonexistent grade_id -> 404
+        $this->getJson('/api/v1/lessons?grade_id=99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => GradeMessages::NOT_FOUND]);
+
+        // Validation errors for grade_id & search -> 422
+        $this->getJson('/api/v1/lessons?grade_id=0&search='.str_repeat('a', 101))
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['grade_id', 'search']]);
+    }
+
+    public function test_get_stats_requires_admin_and_returns_aggregated_lesson_statistics(): void
+    {
+        $grade = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
+        $topic = Topic::create(['grade_id' => $grade->id, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]);
+
+        $lesson = Lesson::create([
+            'topic_id' => $topic->id,
+            'title' => 'Bài có thống kê',
+            'slug' => 'bai-co-thong-ke',
+            'is_published' => true,
+            'order_index' => 1,
+        ]);
+        $emptyDraft = Lesson::create([
+            'topic_id' => $topic->id,
+            'title' => 'Bài nháp chưa có học sinh',
+            'slug' => 'bai-nhap-chua-co-hoc-sinh',
+            'is_published' => false,
+            'order_index' => 2,
+        ]);
+
+        $student1 = User::create([
+            'username' => 'stats_student_1',
+            'email' => 'stats1@example.test',
+            'password' => 'hashed',
+            'fullname' => 'Student 1',
+            'role' => Roles::STUDENT,
+            'status' => 'active',
+        ]);
+        $student2 = User::create([
+            'username' => 'stats_student_2',
+            'email' => 'stats2@example.test',
+            'password' => 'hashed',
+            'fullname' => 'Student 2',
+            'role' => Roles::STUDENT,
+            'status' => 'active',
+        ]);
+        $student3 = User::create([
+            'username' => 'stats_student_3',
+            'email' => 'stats3@example.test',
+            'password' => 'hashed',
+            'fullname' => 'Student 3',
+            'role' => Roles::STUDENT,
+            'status' => 'active',
+        ]);
+
+        // 3 students started, 2 completed -> completion_rate = 66.67%
+        LessonProgress::create([
+            'user_id' => $student1->id,
+            'lesson_id' => $lesson->id,
+            'theory_read' => true,
+            'simulation_completed' => true,
+            'quiz_completed' => true,
+            'completed_at' => now(),
+        ]);
+        LessonProgress::create([
+            'user_id' => $student2->id,
+            'lesson_id' => $lesson->id,
+            'theory_read' => true,
+            'simulation_completed' => true,
+            'quiz_completed' => true,
+            'completed_at' => now(),
+        ]);
+        LessonProgress::create([
+            'user_id' => $student3->id,
+            'lesson_id' => $lesson->id,
+            'theory_read' => true,
+            'simulation_completed' => false,
+            'quiz_completed' => false,
+            'completed_at' => null,
+        ]);
+
+        // 4 quiz attempts: 3 passed (8.0, 6.0, 5.0), 1 failed (3.0) -> avg = 5.5, pass_rate = 75%
+        QuizAttempt::create(['user_id' => $student1->id, 'lesson_id' => $lesson->id, 'score' => 8.0, 'correct_count' => 4, 'total_questions' => 5]);
+        QuizAttempt::create(['user_id' => $student2->id, 'lesson_id' => $lesson->id, 'score' => 6.0, 'correct_count' => 3, 'total_questions' => 5]);
+        QuizAttempt::create(['user_id' => $student2->id, 'lesson_id' => $lesson->id, 'score' => 5.0, 'correct_count' => 5, 'total_questions' => 10]);
+        QuizAttempt::create(['user_id' => $student3->id, 'lesson_id' => $lesson->id, 'score' => 3.0, 'correct_count' => 3, 'total_questions' => 10]);
+
+        $this->getJson("/api/v1/lessons/{$lesson->id}/stats")
+            ->assertStatus(401)
+            ->assertJson(['message' => AuthMessages::UNAUTHORIZED]);
+
+        $this->withHeader('Authorization', "Bearer {$this->studentToken()}")
+            ->getJson("/api/v1/lessons/{$lesson->id}/stats")
+            ->assertStatus(403)
+            ->assertJson(['message' => CommonMessages::FORBIDDEN_DEFAULT]);
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/lessons/{$lesson->id}/stats")
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => LessonMessages::GET_STATS_SUCCESS,
+                'data' => [
+                    'lesson_id' => $lesson->id,
+                    'started_students_count' => 3,
+                    'completed_students_count' => 2,
+                    'completion_rate' => 66.67,
+                    'quiz_attempts_count' => 4,
+                    'passed_quiz_attempts_count' => 3,
+                    'average_quiz_score' => 5.5,
+                    'quiz_pass_rate' => 75,
+                ],
+            ]);
+
+        // Draft lesson with no data still works for admin
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/lessons/{$emptyDraft->id}/stats")
+            ->assertOk()
+            ->assertJson([
+                'data' => [
+                    'lesson_id' => $emptyDraft->id,
+                    'started_students_count' => 0,
+                    'completed_students_count' => 0,
+                    'completion_rate' => 0,
+                    'quiz_attempts_count' => 0,
+                    'passed_quiz_attempts_count' => 0,
+                    'average_quiz_score' => null,
+                    'quiz_pass_rate' => null,
+                ],
+            ]);
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson('/api/v1/lessons/99999/stats')
             ->assertStatus(404)
             ->assertJson(['message' => LessonMessages::NOT_FOUND]);
     }

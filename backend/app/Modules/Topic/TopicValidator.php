@@ -8,6 +8,7 @@ final class TopicValidator
     {
         return [
             'grade_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
         ];
     }
 
@@ -57,6 +58,8 @@ final class TopicValidator
             'order_index.required' => 'Thứ tự hiển thị không được để trống',
             'order_index.integer' => 'Thứ tự hiển thị phải là số nguyên',
             'order_index.min' => 'Thứ tự hiển thị phải lớn hơn hoặc bằng 0',
+            'search.string' => 'Từ khóa tìm kiếm phải là chuỗi ký tự',
+            'search.max' => 'Từ khóa tìm kiếm không được vượt quá 100 ký tự',
         ];
     }
 }

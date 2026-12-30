@@ -8,6 +8,8 @@ final class LessonMessages
 
     public const GET_DETAIL_SUCCESS = 'Lấy thông tin bài học thành công';
 
+    public const GET_STATS_SUCCESS = 'Lấy thống kê bài học thành công';
+
     public const CREATE_SUCCESS = 'Tạo bài học thành công';
 
     public const UPDATE_SUCCESS = 'Cập nhật bài học thành công';

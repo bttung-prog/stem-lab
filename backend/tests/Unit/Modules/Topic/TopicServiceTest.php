@@ -273,22 +273,41 @@ class TopicServiceTest extends TestCase
         $this->topicService->create(1, 'Năng lượng', null, ['Mục 1', '   ']);
     }
 
-    public function test_get_all_returns_topics_collection_without_grade_filter(): void
+    public function test_get_all_returns_formatted_topics_without_grade_filter(): void
     {
-        $collection = new Collection([
-            new Topic(['grade_id' => 1, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]),
-            new Topic(['grade_id' => 2, 'name' => 'Chủ đề 2', 'slug' => 'chu-de-2', 'order_index' => 1]),
-        ]);
+        $grade = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6']);
+        $grade->id = 1;
+
+        $topic1 = new Topic(['grade_id' => 1, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]);
+        $topic1->id = 10;
+        $topic1->setAttribute('lessons_count', '4');
+        $topic1->setAttribute('published_lessons_count', '2');
+        $topic1->setRelation('grade', $grade);
+
+        $collection = new Collection([$topic1]);
 
         $this->gradeService->shouldNotReceive('getById');
 
         $this->topicRepository
             ->shouldReceive('findAll')
             ->once()
-            ->with(null)
+            ->with(null, null, false)
             ->andReturn($collection);
 
-        $this->assertSame($collection, $this->topicService->getAll());
+        $publicResult = $this->topicService->getAll(search: '   ', isAdmin: false);
+        $this->assertCount(1, $publicResult);
+        $this->assertSame(4, $publicResult[0]['lessons_count']);
+        $this->assertArrayNotHasKey('published_lessons_count', $publicResult[0]);
+        $this->assertSame(['id' => 1, 'name' => 'Lớp 6', 'slug' => 'lop-6'], $publicResult[0]['grade']);
+
+        $this->topicRepository
+            ->shouldReceive('findAll')
+            ->once()
+            ->with(null, 'Chủ đề', true)
+            ->andReturn($collection);
+
+        $adminResult = $this->topicService->getAll(search: '  Chủ đề  ', isAdmin: true);
+        $this->assertSame(2, $adminResult[0]['published_lessons_count']);
     }
 
     public function test_get_all_verifies_grade_and_returns_filtered_topics(): void
@@ -296,9 +315,12 @@ class TopicServiceTest extends TestCase
         $grade = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6']);
         $grade->id = 1;
 
-        $collection = new Collection([
-            new Topic(['grade_id' => 1, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]),
-        ]);
+        $topic = new Topic(['grade_id' => 1, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]);
+        $topic->id = 10;
+        $topic->setAttribute('lessons_count', 3);
+        $topic->setRelation('grade', $grade);
+
+        $collection = new Collection([$topic]);
 
         $this->gradeService
             ->shouldReceive('getById')
@@ -309,10 +331,49 @@ class TopicServiceTest extends TestCase
         $this->topicRepository
             ->shouldReceive('findAll')
             ->once()
-            ->with(1)
+            ->with(1, null, false)
             ->andReturn($collection);
 
-        $this->assertSame($collection, $this->topicService->getAll(1));
+        $result = $this->topicService->getAll(1);
+        $this->assertCount(1, $result);
+        $this->assertSame(10, $result[0]['id']);
+        $this->assertSame(3, $result[0]['lessons_count']);
+    }
+
+    public function test_get_detail_by_id_returns_counts_and_grade_and_throws_404_when_missing(): void
+    {
+        $grade = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6']);
+        $grade->id = 1;
+
+        $topic = new Topic(['grade_id' => 1, 'name' => 'Năng lượng', 'slug' => 'nang-luong', 'order_index' => 1]);
+        $topic->id = 10;
+        $topic->setAttribute('lessons_count', 5);
+        $topic->setAttribute('published_lessons_count', 3);
+        $topic->setRelation('grade', $grade);
+
+        $this->topicRepository
+            ->shouldReceive('findByIdWithCounts')
+            ->once()
+            ->with(10, true)
+            ->andReturn($topic);
+
+        $detail = $this->topicService->getDetailById(10, true);
+        $this->assertSame(10, $detail['id']);
+        $this->assertSame(5, $detail['lessons_count']);
+        $this->assertSame(3, $detail['published_lessons_count']);
+        $this->assertSame(['id' => 1, 'name' => 'Lớp 6', 'slug' => 'lop-6'], $detail['grade']);
+
+        $this->topicRepository
+            ->shouldReceive('findByIdWithCounts')
+            ->once()
+            ->with(999, false)
+            ->andReturnNull();
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionCode(404);
+        $this->expectExceptionMessage(TopicMessages::NOT_FOUND);
+
+        $this->topicService->getDetailById(999, false);
     }
 
     public function test_get_all_throws_404_when_filtered_grade_not_found(): void

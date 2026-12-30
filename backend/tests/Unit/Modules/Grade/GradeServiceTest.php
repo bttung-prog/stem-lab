@@ -153,19 +153,69 @@ class GradeServiceTest extends TestCase
         $this->gradeService->create('Lop 6');
     }
 
-    public function test_get_all_returns_grades_collection(): void
+    public function test_get_all_returns_formatted_grades_with_role_aware_counts(): void
     {
-        $collection = new Collection([
-            new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]),
-            new Grade(['name' => 'Lớp 7', 'slug' => 'lop-7', 'order_index' => 2]),
-        ]);
+        $grade6 = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
+        $grade6->id = 1;
+        $grade6->setAttribute('topics_count', '2');
+        $grade6->setAttribute('lessons_count', '5');
+        $grade6->setAttribute('published_lessons_count', '3');
+
+        $collection = new Collection([$grade6]);
 
         $this->gradeRepository
             ->shouldReceive('findAll')
             ->once()
+            ->with(false)
             ->andReturn($collection);
 
-        $this->assertSame($collection, $this->gradeService->getAll());
+        $publicResult = $this->gradeService->getAll(false);
+        $this->assertCount(1, $publicResult);
+        $this->assertSame(2, $publicResult[0]['topics_count']);
+        $this->assertSame(5, $publicResult[0]['lessons_count']);
+        $this->assertArrayNotHasKey('published_lessons_count', $publicResult[0]);
+
+        $this->gradeRepository
+            ->shouldReceive('findAll')
+            ->once()
+            ->with(true)
+            ->andReturn($collection);
+
+        $adminResult = $this->gradeService->getAll(true);
+        $this->assertSame(3, $adminResult[0]['published_lessons_count']);
+    }
+
+    public function test_get_detail_by_id_returns_counts_and_throws_404_when_missing(): void
+    {
+        $grade = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
+        $grade->id = 1;
+        $grade->setAttribute('topics_count', 3);
+        $grade->setAttribute('lessons_count', 10);
+        $grade->setAttribute('published_lessons_count', 7);
+
+        $this->gradeRepository
+            ->shouldReceive('findByIdWithCounts')
+            ->once()
+            ->with(1, true)
+            ->andReturn($grade);
+
+        $detail = $this->gradeService->getDetailById(1, true);
+        $this->assertSame(1, $detail['id']);
+        $this->assertSame(3, $detail['topics_count']);
+        $this->assertSame(10, $detail['lessons_count']);
+        $this->assertSame(7, $detail['published_lessons_count']);
+
+        $this->gradeRepository
+            ->shouldReceive('findByIdWithCounts')
+            ->once()
+            ->with(999, false)
+            ->andReturnNull();
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionCode(404);
+        $this->expectExceptionMessage(GradeMessages::NOT_FOUND);
+
+        $this->gradeService->getDetailById(999, false);
     }
 
     public function test_get_by_id_returns_grade_when_found(): void

@@ -45,23 +45,41 @@ final class LessonController
 
     public function getAll(Request $request): JsonResponse
     {
+        $gradeId = $request->query('grade_id');
+        $resolvedGradeId = $gradeId !== null && $gradeId !== '' ? (int) $gradeId : null;
+
         $topicId = $request->query('topic_id');
-        $resolvedTopicId = $topicId !== null ? (int) $topicId : null;
+        $resolvedTopicId = $topicId !== null && $topicId !== '' ? (int) $topicId : null;
 
         $rawIsPublished = $request->query('is_published');
-        $resolvedIsPublished = $rawIsPublished !== null
+        $resolvedIsPublished = $rawIsPublished !== null && $rawIsPublished !== ''
             ? filter_var($rawIsPublished, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
             : null;
+
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) && trim($rawSearch) !== '' ? trim($rawSearch) : null;
 
         $lessons = $this->lessonService->getAll(
             topicId: $resolvedTopicId,
             isPublished: $resolvedIsPublished,
             isAdmin: $this->isAdmin($request),
+            gradeId: $resolvedGradeId,
+            search: $search,
         );
 
         return ApiResponse::success(
             data: $lessons,
             message: LessonMessages::GET_LIST_SUCCESS,
+        );
+    }
+
+    public function getStats(int $id): JsonResponse
+    {
+        $stats = $this->lessonService->getStats($id);
+
+        return ApiResponse::success(
+            data: $stats,
+            message: LessonMessages::GET_STATS_SUCCESS,
         );
     }
 

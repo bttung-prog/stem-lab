@@ -7,6 +7,7 @@ use App\Constants\CommonMessages;
 use App\Constants\GradeMessages;
 use App\Constants\Roles;
 use App\Modules\Grade\Grade;
+use App\Modules\Lesson\Lesson;
 use App\Modules\Topic\Topic;
 use App\Utils\JwtHelper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,33 +30,63 @@ class GradeCrudTest extends TestCase
         ]);
     }
 
-    public function test_get_all_is_public_and_returns_grades_ordered_by_order_index(): void
+    public function test_get_all_is_public_and_returns_grades_ordered_by_order_index_with_role_aware_counts(): void
     {
         $grade8 = Grade::create(['name' => 'Lớp 8', 'slug' => 'lop-8', 'order_index' => 3]);
         $grade6 = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
         $grade7 = Grade::create(['name' => 'Lớp 7', 'slug' => 'lop-7', 'order_index' => 2]);
 
-        $response = $this->getJson('/api/v1/grades')
+        $topic1 = Topic::create(['grade_id' => $grade6->id, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]);
+        $topic2 = Topic::create(['grade_id' => $grade6->id, 'name' => 'Chủ đề 2', 'slug' => 'chu-de-2', 'order_index' => 2]);
+
+        Lesson::create(['topic_id' => $topic1->id, 'title' => 'Bài 1', 'slug' => 'bai-1', 'is_published' => true, 'order_index' => 1]);
+        Lesson::create(['topic_id' => $topic1->id, 'title' => 'Bài 2', 'slug' => 'bai-2', 'is_published' => false, 'order_index' => 2]);
+        Lesson::create(['topic_id' => $topic2->id, 'title' => 'Bài 3', 'slug' => 'bai-3', 'is_published' => true, 'order_index' => 1]);
+
+        $publicResponse = $this->getJson('/api/v1/grades')
             ->assertOk()
             ->assertJson([
                 'success' => true,
                 'message' => GradeMessages::GET_LIST_SUCCESS,
             ]);
 
-        $ids = array_column($response->json('data'), 'id');
+        $ids = array_column($publicResponse->json('data'), 'id');
         $this->assertSame([$grade6->id, $grade7->id, $grade8->id], $ids);
+        $this->assertSame(2, $publicResponse->json('data.0.topics_count'));
+        $this->assertSame(2, $publicResponse->json('data.0.lessons_count'));
+        $this->assertArrayNotHasKey('published_lessons_count', $publicResponse->json('data.0'));
+
+        $studentResponse = $this->withHeader('Authorization', "Bearer {$this->studentToken()}")
+            ->getJson('/api/v1/grades')
+            ->assertOk();
+        $this->assertSame(2, $studentResponse->json('data.0.lessons_count'));
+        $this->assertArrayNotHasKey('published_lessons_count', $studentResponse->json('data.0'));
+
+        $adminResponse = $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson('/api/v1/grades')
+            ->assertOk();
+        $this->assertSame(2, $adminResponse->json('data.0.topics_count'));
+        $this->assertSame(3, $adminResponse->json('data.0.lessons_count'));
+        $this->assertSame(2, $adminResponse->json('data.0.published_lessons_count'));
+
+        $this->withHeader('Authorization', 'Bearer invalid.token.value')
+            ->getJson('/api/v1/grades')
+            ->assertStatus(401);
     }
 
-    public function test_get_by_id_is_public_and_returns_grade_columns_only(): void
+    public function test_get_by_id_returns_grade_with_counts_for_public_and_admin(): void
     {
         $grade = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
 
-        Topic::create([
+        $topic = Topic::create([
             'grade_id' => $grade->id,
             'name' => 'Chất và sự biến đổi của chất',
             'slug' => 'chat-va-su-bien-doi-cua-chat',
             'order_index' => 1,
         ]);
+
+        Lesson::create(['topic_id' => $topic->id, 'title' => 'Bài công khai', 'slug' => 'bai-cong-khai', 'is_published' => true, 'order_index' => 1]);
+        Lesson::create(['topic_id' => $topic->id, 'title' => 'Bài nháp', 'slug' => 'bai-nhap', 'is_published' => false, 'order_index' => 2]);
 
         $this->getJson("/api/v1/grades/{$grade->id}")
             ->assertOk()
@@ -67,10 +98,25 @@ class GradeCrudTest extends TestCase
                     'name' => 'Lớp 6',
                     'slug' => 'lop-6',
                     'order_index' => 1,
+                    'topics_count' => 1,
+                    'lessons_count' => 1,
                 ],
             ])
             ->assertJsonMissingPath('data.topics')
-            ->assertJsonMissingPath('data.topics_count');
+            ->assertJsonMissingPath('data.published_lessons_count');
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/grades/{$grade->id}")
+            ->assertOk()
+            ->assertJson([
+                'data' => [
+                    'id' => $grade->id,
+                    'topics_count' => 1,
+                    'lessons_count' => 2,
+                    'published_lessons_count' => 1,
+                ],
+            ])
+            ->assertJsonMissingPath('data.topics');
     }
 
     public function test_get_by_id_returns_404_when_not_found(): void

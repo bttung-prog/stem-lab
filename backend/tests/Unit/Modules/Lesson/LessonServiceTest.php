@@ -3,11 +3,15 @@
 namespace Tests\Unit\Modules\Lesson;
 
 use App\Constants\CommonMessages;
+use App\Constants\GradeMessages;
 use App\Constants\LessonMessages;
 use App\Constants\TopicMessages;
+use App\Modules\Grade\Grade;
+use App\Modules\Grade\GradeService;
 use App\Modules\Lesson\Lesson;
 use App\Modules\Lesson\LessonRepository;
 use App\Modules\Lesson\LessonService;
+use App\Modules\Quiz\QuizService;
 use App\Modules\Topic\Topic;
 use App\Modules\Topic\TopicService;
 use App\Utils\ApiException;
@@ -22,6 +26,8 @@ class LessonServiceTest extends TestCase
 
     private TopicService&MockInterface $topicService;
 
+    private GradeService&MockInterface $gradeService;
+
     private LessonService $lessonService;
 
     protected function setUp(): void
@@ -30,7 +36,8 @@ class LessonServiceTest extends TestCase
 
         $this->lessonRepository = Mockery::mock(LessonRepository::class);
         $this->topicService = Mockery::mock(TopicService::class);
-        $this->lessonService = new LessonService($this->lessonRepository, $this->topicService);
+        $this->gradeService = Mockery::mock(GradeService::class);
+        $this->lessonService = new LessonService($this->lessonRepository, $this->topicService, $this->gradeService);
     }
 
     public function test_create_trims_normalizes_json_fields_generates_slug_and_appends_order_index(): void
@@ -313,19 +320,35 @@ class LessonServiceTest extends TestCase
 
     public function test_get_all_forces_published_only_for_non_admin_and_rejects_explicit_false(): void
     {
-        $collection = new Collection([
-            new Lesson(['topic_id' => 1, 'title' => 'Bài 1', 'is_published' => true]),
-        ]);
+        $grade = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6']);
+        $grade->id = 1;
+
+        $topic = new Topic(['grade_id' => 1, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1']);
+        $topic->id = 2;
+        $topic->setRelation('grade', $grade);
+
+        $lesson = new Lesson(['topic_id' => 2, 'title' => 'Bài 1', 'slug' => 'bai-1', 'is_published' => true, 'order_index' => 1]);
+        $lesson->id = 10;
+        $lesson->setAttribute('questions_count', '3');
+        $lesson->setRelation('topic', $topic);
+
+        $collection = new Collection([$lesson]);
 
         $this->lessonRepository
             ->shouldReceive('findAll')
             ->once()
-            ->with(null, true, true)
+            ->with(null, true, true, null, null)
             ->andReturn($collection);
 
-        $this->assertSame($collection, $this->lessonService->getAll(null, null, false));
+        $result = $this->lessonService->getAll(null, null, false);
+        $this->assertCount(1, $result);
+        $this->assertSame(10, $result[0]['id']);
+        $this->assertSame(3, $result[0]['questions_count']);
+        $this->assertSame(['id' => 2, 'grade_id' => 1, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1'], $result[0]['topic']);
+        $this->assertSame(['id' => 1, 'name' => 'Lớp 6', 'slug' => 'lop-6'], $result[0]['grade']);
 
         $this->topicService->shouldNotReceive('getById');
+        $this->gradeService->shouldNotReceive('getById');
 
         $this->expectException(ApiException::class);
         $this->expectExceptionCode(403);
@@ -334,23 +357,106 @@ class LessonServiceTest extends TestCase
         $this->lessonService->getAll(1, false, false);
     }
 
-    public function test_get_all_allows_admin_to_view_all_and_filter_by_topic_and_published_status(): void
+    public function test_get_all_allows_admin_to_view_all_and_filter_by_grade_topic_search_and_published_status(): void
     {
+        $grade = new Grade(['name' => 'Lớp 6', 'slug' => 'lop-6']);
+        $grade->id = 1;
+
         $topic = new Topic(['grade_id' => 1, 'name' => 'Năng lượng', 'slug' => 'nang-luong']);
         $topic->id = 3;
+        $topic->setRelation('grade', $grade);
 
-        $drafts = new Collection([
-            new Lesson(['topic_id' => 3, 'title' => 'Nháp', 'is_published' => false]),
-        ]);
+        $draft = new Lesson(['topic_id' => 3, 'title' => 'Nháp', 'slug' => 'nhap', 'is_published' => false, 'order_index' => 1]);
+        $draft->id = 11;
+        $draft->setAttribute('questions_count', 0);
+        $draft->setRelation('topic', $topic);
 
+        $drafts = new Collection([$draft]);
+
+        $this->gradeService->shouldReceive('getById')->once()->with(1)->andReturn($grade);
         $this->topicService->shouldReceive('getById')->once()->with(3)->andReturn($topic);
         $this->lessonRepository
             ->shouldReceive('findAll')
             ->once()
-            ->with(3, false, true)
+            ->with(3, false, true, 1, 'Nháp')
             ->andReturn($drafts);
 
-        $this->assertSame($drafts, $this->lessonService->getAll(3, false, true));
+        $result = $this->lessonService->getAll(3, false, true, 1, '  Nháp  ');
+        $this->assertCount(1, $result);
+        $this->assertSame(11, $result[0]['id']);
+        $this->assertFalse($result[0]['is_published']);
+    }
+
+    public function test_get_all_throws_404_when_filtered_grade_not_found(): void
+    {
+        $this->gradeService
+            ->shouldReceive('getById')
+            ->once()
+            ->with(999)
+            ->andThrow(new ApiException(404, GradeMessages::NOT_FOUND));
+
+        $this->lessonRepository->shouldNotReceive('findAll');
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionCode(404);
+        $this->expectExceptionMessage(GradeMessages::NOT_FOUND);
+
+        $this->lessonService->getAll(null, null, true, 999);
+    }
+
+    public function test_get_stats_verifies_lesson_exists_and_calculates_rates(): void
+    {
+        $draft = new Lesson(['topic_id' => 1, 'title' => 'Bài nháp', 'slug' => 'bai-nhap', 'is_published' => false]);
+        $draft->id = 10;
+
+        $this->lessonRepository->shouldReceive('findById')->twice()->with(10)->andReturn($draft);
+
+        $this->lessonRepository
+            ->shouldReceive('findStats')
+            ->once()
+            ->with($draft, QuizService::PASS_SCORE)
+            ->andReturn([
+                'started_students_count' => 3,
+                'completed_students_count' => 2,
+                'quiz_attempts_count' => 8,
+                'passed_quiz_attempts_count' => 6,
+                'average_quiz_score' => 7.256,
+            ]);
+
+        $this->assertSame([
+            'lesson_id' => 10,
+            'started_students_count' => 3,
+            'completed_students_count' => 2,
+            'completion_rate' => 66.67,
+            'quiz_attempts_count' => 8,
+            'passed_quiz_attempts_count' => 6,
+            'average_quiz_score' => 7.26,
+            'quiz_pass_rate' => 75.0,
+        ], $this->lessonService->getStats(10));
+
+        // Empty lesson returns 0 completion_rate and null quiz metrics
+        $this->lessonRepository
+            ->shouldReceive('findStats')
+            ->once()
+            ->with($draft, QuizService::PASS_SCORE)
+            ->andReturn([
+                'started_students_count' => 0,
+                'completed_students_count' => 0,
+                'quiz_attempts_count' => 0,
+                'passed_quiz_attempts_count' => 0,
+                'average_quiz_score' => null,
+            ]);
+
+        $this->assertSame([
+            'lesson_id' => 10,
+            'started_students_count' => 0,
+            'completed_students_count' => 0,
+            'completion_rate' => 0.0,
+            'quiz_attempts_count' => 0,
+            'passed_quiz_attempts_count' => 0,
+            'average_quiz_score' => null,
+            'quiz_pass_rate' => null,
+        ], $this->lessonService->getStats(10));
     }
 
     public function test_get_all_throws_404_when_filtered_topic_not_found(): void
