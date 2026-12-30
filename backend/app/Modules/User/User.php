@@ -2,6 +2,7 @@
 
 namespace App\Modules\User;
 
+use App\Modules\Auth\RefreshToken;
 use App\Modules\LessonProgress\LessonProgress;
 use App\Modules\Quiz\QuizAttempt;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,5 +22,10 @@ class User extends Authenticatable
     public function lessonProgress(): HasMany
     {
         return $this->hasMany(LessonProgress::class, 'user_id', 'id');
+    }
+
+    public function refreshTokens(): HasMany
+    {
+        return $this->hasMany(RefreshToken::class, 'user_id', 'id');
     }
 }
