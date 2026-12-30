@@ -44,6 +44,12 @@ Route::prefix('quizzes')->group(function () {
             Route::delete('/questions/{id}', [QuizController::class, 'deleteQuestion'])
                 ->whereNumber('id');
 
+            Route::get('/attempts', [QuizController::class, 'getAllAttempts'])
+                ->middleware(ValidateRequest::class.':'.QuizValidator::class.',getAllAttempts,query');
+
+            Route::get('/attempts/{attemptId}', [QuizController::class, 'getAttemptDetailById'])
+                ->whereNumber('attemptId');
+
             Route::get('/users/{userId}/attempts', [QuizController::class, 'getUserAttempts'])
                 ->whereNumber('userId')
                 ->middleware(ValidateRequest::class.':'.QuizValidator::class.',getAttempts,query');

@@ -152,6 +152,45 @@ final class QuizController
         );
     }
 
+    public function getAllAttempts(Request $request): JsonResponse
+    {
+        [$lessonId, $topicId, $gradeId, $page, $perPage] = $this->extractAttemptFilters($request);
+
+        $rawUserId = $request->query('user_id');
+        $userId = $rawUserId !== null && $rawUserId !== '' ? (int) $rawUserId : null;
+
+        $rawPassed = $request->query('passed');
+        $passed = $rawPassed !== null && $rawPassed !== ''
+            ? filter_var($rawPassed, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            : null;
+
+        $result = $this->quizService->getAllAttempts(
+            userId: $userId,
+            lessonId: $lessonId,
+            topicId: $topicId,
+            gradeId: $gradeId,
+            passed: $passed,
+            page: $page,
+            perPage: $perPage,
+        );
+
+        return ApiResponse::success(
+            data: $result['data'],
+            message: QuizMessages::GET_ATTEMPTS_SUCCESS,
+            meta: $result['meta'],
+        );
+    }
+
+    public function getAttemptDetailById(int $attemptId): JsonResponse
+    {
+        $attempt = $this->quizService->getAttemptDetailById($attemptId);
+
+        return ApiResponse::success(
+            data: $attempt,
+            message: QuizMessages::GET_ATTEMPT_DETAIL_SUCCESS,
+        );
+    }
+
     public function getUserAttempts(Request $request, int $userId): JsonResponse
     {
         [$lessonId, $topicId, $gradeId, $page, $perPage] = $this->extractAttemptFilters($request);
