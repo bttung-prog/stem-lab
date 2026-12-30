@@ -13,5 +13,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware(Authentication::class)->group(function () {
         require app_path('Modules/User/UserRoutes.php');
         require app_path('Modules/LessonProgress/LessonProgressRoutes.php');
+        require app_path('Modules/Dashboard/DashboardRoutes.php');
     });
 });
