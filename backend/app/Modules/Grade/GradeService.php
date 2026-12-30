@@ -5,7 +5,6 @@ namespace App\Modules\Grade;
 use App\Constants\GradeMessages;
 use App\Utils\ApiException;
 use App\Utils\SlugHelper;
-use Illuminate\Database\Eloquent\Collection;
 
 class GradeService
 {
@@ -35,9 +34,19 @@ class GradeService
         ]);
     }
 
-    public function getAll(): Collection
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAll(bool $isAdmin = false): array
     {
-        return $this->gradeRepository->findAll();
+        $grades = $this->gradeRepository->findAll($isAdmin);
+        $formatted = [];
+
+        foreach ($grades as $grade) {
+            $formatted[] = $this->formatGradeWithCounts($grade, $isAdmin);
+        }
+
+        return $formatted;
     }
 
     public function getById(int $gradeId): Grade
@@ -49,6 +58,40 @@ class GradeService
         }
 
         return $grade;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getDetailById(int $gradeId, bool $isAdmin = false): array
+    {
+        $grade = $this->gradeRepository->findByIdWithCounts($gradeId, $isAdmin);
+
+        if (! $grade) {
+            throw new ApiException(404, GradeMessages::NOT_FOUND);
+        }
+
+        return $this->formatGradeWithCounts($grade, $isAdmin);
+    }
+
+    private function formatGradeWithCounts(Grade $grade, bool $isAdmin): array
+    {
+        $payload = [
+            'id' => (int) $grade->id,
+            'name' => (string) $grade->name,
+            'slug' => (string) $grade->slug,
+            'order_index' => (int) $grade->order_index,
+            'topics_count' => (int) ($grade->topics_count ?? 0),
+            'lessons_count' => (int) ($grade->lessons_count ?? 0),
+            'created_at' => $grade->created_at?->toJSON(),
+            'updated_at' => $grade->updated_at?->toJSON(),
+        ];
+
+        if ($isAdmin) {
+            $payload['published_lessons_count'] = (int) ($grade->published_lessons_count ?? 0);
+        }
+
+        return $payload;
     }
 
     public function update(int $gradeId, array $data): Grade

@@ -51,14 +51,17 @@ class TopicCrudTest extends TestCase
         $this->assertSame([$g6t1->id, $g6t2->id, $g7t1->id], $ids);
     }
 
-    public function test_get_all_filters_by_grade_id_and_validates_query(): void
+    public function test_get_all_filters_by_grade_id_and_search_and_validates_query(): void
     {
         $grade6 = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
         $grade7 = Grade::create(['name' => 'Lớp 7', 'slug' => 'lop-7', 'order_index' => 2]);
 
-        $g6t2 = Topic::create(['grade_id' => $grade6->id, 'name' => 'Chủ đề 2', 'slug' => 'chu-de-2', 'order_index' => 2]);
-        $g6t1 = Topic::create(['grade_id' => $grade6->id, 'name' => 'Chủ đề 1', 'slug' => 'chu-de-1', 'order_index' => 1]);
-        Topic::create(['grade_id' => $grade7->id, 'name' => 'Chủ đề Lớp 7', 'slug' => 'chu-de-lop-7', 'order_index' => 1]);
+        $g6t2 = Topic::create(['grade_id' => $grade6->id, 'name' => 'Năng lượng ánh sáng', 'slug' => 'nang-luong-anh-sang', 'order_index' => 2]);
+        $g6t1 = Topic::create(['grade_id' => $grade6->id, 'name' => 'Chất và sự biến đổi', 'slug' => 'chat-va-su-bien-doi', 'order_index' => 1]);
+        $g7t1 = Topic::create(['grade_id' => $grade7->id, 'name' => 'Năng lượng cơ học', 'slug' => 'nang-luong-co-hoc', 'order_index' => 1]);
+
+        Lesson::create(['topic_id' => $g6t1->id, 'title' => 'Bài 1', 'slug' => 'bai-1', 'is_published' => true, 'order_index' => 1]);
+        Lesson::create(['topic_id' => $g6t1->id, 'title' => 'Bài 2', 'slug' => 'bai-2', 'is_published' => false, 'order_index' => 2]);
 
         $response = $this->getJson("/api/v1/topics?grade_id={$grade6->id}")
             ->assertOk()
@@ -69,6 +72,28 @@ class TopicCrudTest extends TestCase
 
         $ids = array_column($response->json('data'), 'id');
         $this->assertSame([$g6t1->id, $g6t2->id], $ids);
+        $this->assertSame(1, $response->json('data.0.lessons_count'));
+        $this->assertArrayNotHasKey('published_lessons_count', $response->json('data.0'));
+        $this->assertSame([
+            'id' => $grade6->id,
+            'name' => 'Lớp 6',
+            'slug' => 'lop-6',
+        ], $response->json('data.0.grade'));
+
+        $adminResponse = $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/topics?grade_id={$grade6->id}")
+            ->assertOk();
+        $this->assertSame(2, $adminResponse->json('data.0.lessons_count'));
+        $this->assertSame(1, $adminResponse->json('data.0.published_lessons_count'));
+
+        $this->flushHeaders();
+        $searchAll = $this->getJson('/api/v1/topics?search=Năng lượng')
+            ->assertOk();
+        $this->assertSame([$g6t2->id, $g7t1->id], array_column($searchAll->json('data'), 'id'));
+
+        $searchInGrade = $this->getJson("/api/v1/topics?grade_id={$grade6->id}&search=ánh sáng")
+            ->assertOk();
+        $this->assertSame([$g6t2->id], array_column($searchInGrade->json('data'), 'id'));
 
         $this->getJson('/api/v1/topics?grade_id=99999')
             ->assertStatus(404)
@@ -85,12 +110,16 @@ class TopicCrudTest extends TestCase
             ])
             ->assertJsonStructure(['errors' => ['grade_id']]);
 
-        $this->getJson('/api/v1/topics?grade_id=0')
+        $this->getJson('/api/v1/topics?grade_id=0&search='.str_repeat('a', 101))
             ->assertStatus(422)
-            ->assertJsonStructure(['errors' => ['grade_id']]);
+            ->assertJsonStructure(['errors' => ['grade_id', 'search']]);
+
+        $this->withHeader('Authorization', 'Bearer invalid.token.value')
+            ->getJson('/api/v1/topics')
+            ->assertStatus(401);
     }
 
-    public function test_get_by_id_is_public_and_returns_topic_columns_only(): void
+    public function test_get_by_id_returns_topic_with_grade_and_role_aware_counts(): void
     {
         $grade = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
         $topic = Topic::create([
@@ -106,7 +135,16 @@ class TopicCrudTest extends TestCase
             'topic_id' => $topic->id,
             'title' => 'Bài 1: Các thể của chất',
             'slug' => 'bai-1-cac-the-cua-chat',
+            'is_published' => true,
             'order_index' => 1,
+        ]);
+
+        Lesson::create([
+            'topic_id' => $topic->id,
+            'title' => 'Bài 2: Bản nháp',
+            'slug' => 'bai-2-ban-nhap',
+            'is_published' => false,
+            'order_index' => 2,
         ]);
 
         $this->getJson("/api/v1/topics/{$topic->id}")
@@ -122,10 +160,33 @@ class TopicCrudTest extends TestCase
                     'description' => 'Mô tả chủ đề',
                     'highlights' => ['Thể của chất', 'Hỗn hợp'],
                     'order_index' => 1,
+                    'lessons_count' => 1,
+                    'grade' => [
+                        'id' => $grade->id,
+                        'name' => 'Lớp 6',
+                        'slug' => 'lop-6',
+                    ],
                 ],
             ])
             ->assertJsonMissingPath('data.lessons')
-            ->assertJsonMissingPath('data.lessons_count');
+            ->assertJsonMissingPath('data.published_lessons_count');
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->getJson("/api/v1/topics/{$topic->id}")
+            ->assertOk()
+            ->assertJson([
+                'data' => [
+                    'id' => $topic->id,
+                    'lessons_count' => 2,
+                    'published_lessons_count' => 1,
+                    'grade' => [
+                        'id' => $grade->id,
+                        'name' => 'Lớp 6',
+                        'slug' => 'lop-6',
+                    ],
+                ],
+            ])
+            ->assertJsonMissingPath('data.lessons');
     }
 
     public function test_get_by_id_returns_404_when_not_found(): void

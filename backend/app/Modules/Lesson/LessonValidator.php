@@ -7,8 +7,10 @@ final class LessonValidator
     public static function getAll(): array
     {
         return [
+            'grade_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'topic_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'is_published' => ['sometimes', 'nullable', 'in:true,false,1,0'],
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
         ];
     }
 
@@ -65,6 +67,8 @@ final class LessonValidator
     public static function messages(): array
     {
         return [
+            'grade_id.integer' => 'Mã khối lớp phải là số nguyên',
+            'grade_id.min' => 'Mã khối lớp phải lớn hơn hoặc bằng 1',
             'topic_id.required' => 'Chủ đề là bắt buộc',
             'topic_id.integer' => 'Mã chủ đề phải là số nguyên',
             'topic_id.min' => 'Mã chủ đề phải lớn hơn hoặc bằng 1',
@@ -123,6 +127,8 @@ final class LessonValidator
             'order_index.required' => 'Thứ tự hiển thị không được để trống',
             'order_index.integer' => 'Thứ tự hiển thị phải là số nguyên',
             'order_index.min' => 'Thứ tự hiển thị phải lớn hơn hoặc bằng 0',
+            'search.string' => 'Từ khóa tìm kiếm phải là chuỗi ký tự',
+            'search.max' => 'Từ khóa tìm kiếm không được vượt quá 100 ký tự',
         ];
     }
 }

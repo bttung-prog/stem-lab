@@ -2,6 +2,7 @@
 
 namespace App\Modules\Topic;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class TopicRepository
@@ -18,9 +19,16 @@ class TopicRepository
         ]);
     }
 
-    public function findAll(?int $gradeId = null): Collection
+    public function findAll(?int $gradeId = null, ?string $search = null, bool $isAdmin = false): Collection
     {
-        $query = Topic::query();
+        $query = Topic::query()
+            ->with(['grade:id,name,slug']);
+
+        $this->applyCounts($query, $isAdmin);
+
+        if ($search !== null) {
+            $query->where('name', 'like', '%'.$search.'%');
+        }
 
         if ($gradeId !== null) {
             return $query
@@ -40,6 +48,32 @@ class TopicRepository
     public function findById(int $topicId): ?Topic
     {
         return Topic::find($topicId);
+    }
+
+    public function findByIdWithCounts(int $topicId, bool $isAdmin = false): ?Topic
+    {
+        $query = Topic::query()
+            ->with(['grade:id,name,slug']);
+
+        $this->applyCounts($query, $isAdmin);
+
+        return $query->find($topicId);
+    }
+
+    private function applyCounts(Builder $query, bool $isAdmin): void
+    {
+        if ($isAdmin) {
+            $query->withCount([
+                'lessons',
+                'lessons as published_lessons_count' => static fn ($lessonQuery) => $lessonQuery->where('is_published', true),
+            ]);
+
+            return;
+        }
+
+        $query->withCount([
+            'lessons' => static fn ($lessonQuery) => $lessonQuery->where('is_published', true),
+        ]);
     }
 
     public function findByNameInGrade(int $gradeId, string $name, ?int $excludeId = null): ?Topic

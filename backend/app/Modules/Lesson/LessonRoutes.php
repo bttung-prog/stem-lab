@@ -25,6 +25,9 @@ Route::prefix('lessons')->group(function () {
         Authentication::class,
         Authorization::class.':'.Roles::ADMIN,
     ])->group(function () {
+        Route::get('/{id}/stats', [LessonController::class, 'getStats'])
+            ->whereNumber('id');
+
         Route::post('/', [LessonController::class, 'create'])
             ->middleware(ValidateRequest::class.':'.LessonValidator::class.',create');
 

@@ -6,7 +6,6 @@ use App\Constants\TopicMessages;
 use App\Modules\Grade\GradeService;
 use App\Utils\ApiException;
 use App\Utils\SlugHelper;
-use Illuminate\Database\Eloquent\Collection;
 
 class TopicService
 {
@@ -49,13 +48,28 @@ class TopicService
         ]);
     }
 
-    public function getAll(?int $gradeId = null): Collection
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAll(?int $gradeId = null, ?string $search = null, bool $isAdmin = false): array
     {
         if ($gradeId !== null) {
             $this->gradeService->getById($gradeId);
         }
 
-        return $this->topicRepository->findAll($gradeId);
+        $cleanSearch = $search !== null ? trim($search) : null;
+        if ($cleanSearch === '') {
+            $cleanSearch = null;
+        }
+
+        $topics = $this->topicRepository->findAll($gradeId, $cleanSearch, $isAdmin);
+        $formatted = [];
+
+        foreach ($topics as $topic) {
+            $formatted[] = $this->formatTopicWithMeta($topic, $isAdmin);
+        }
+
+        return $formatted;
     }
 
     public function getById(int $topicId): Topic
@@ -67,6 +81,50 @@ class TopicService
         }
 
         return $topic;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getDetailById(int $topicId, bool $isAdmin = false): array
+    {
+        $topic = $this->topicRepository->findByIdWithCounts($topicId, $isAdmin);
+
+        if (! $topic) {
+            throw new ApiException(404, TopicMessages::NOT_FOUND);
+        }
+
+        return $this->formatTopicWithMeta($topic, $isAdmin);
+    }
+
+    private function formatTopicWithMeta(Topic $topic, bool $isAdmin): array
+    {
+        $payload = [
+            'id' => (int) $topic->id,
+            'grade_id' => (int) $topic->grade_id,
+            'name' => (string) $topic->name,
+            'slug' => (string) $topic->slug,
+            'description' => $topic->description,
+            'highlights' => $topic->highlights,
+            'order_index' => (int) $topic->order_index,
+            'lessons_count' => (int) ($topic->lessons_count ?? 0),
+            'created_at' => $topic->created_at?->toJSON(),
+            'updated_at' => $topic->updated_at?->toJSON(),
+        ];
+
+        if ($isAdmin) {
+            $payload['published_lessons_count'] = (int) ($topic->published_lessons_count ?? 0);
+        }
+
+        if ($topic->relationLoaded('grade') && $topic->grade !== null) {
+            $payload['grade'] = [
+                'id' => (int) $topic->grade->id,
+                'name' => (string) $topic->grade->name,
+                'slug' => (string) $topic->grade->slug,
+            ];
+        }
+
+        return $payload;
     }
 
     public function update(int $topicId, array $data): Topic

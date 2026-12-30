@@ -2,6 +2,7 @@
 
 namespace App\Modules\Topic;
 
+use App\Constants\Roles;
 use App\Constants\TopicMessages;
 use App\Utils\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -36,9 +37,16 @@ final class TopicController
     public function getAll(Request $request): JsonResponse
     {
         $gradeId = $request->query('grade_id');
-        $resolvedGradeId = $gradeId !== null ? (int) $gradeId : null;
+        $resolvedGradeId = $gradeId !== null && $gradeId !== '' ? (int) $gradeId : null;
 
-        $topics = $this->topicService->getAll($resolvedGradeId);
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) && trim($rawSearch) !== '' ? trim($rawSearch) : null;
+
+        $topics = $this->topicService->getAll(
+            gradeId: $resolvedGradeId,
+            search: $search,
+            isAdmin: $this->isAdmin($request),
+        );
 
         return ApiResponse::success(
             data: $topics,
@@ -46,9 +54,12 @@ final class TopicController
         );
     }
 
-    public function getById(int $id): JsonResponse
+    public function getById(Request $request, int $id): JsonResponse
     {
-        $topic = $this->topicService->getById($id);
+        $topic = $this->topicService->getDetailById(
+            topicId: $id,
+            isAdmin: $this->isAdmin($request),
+        );
 
         return ApiResponse::success(
             data: $topic,
@@ -76,5 +87,12 @@ final class TopicController
         return ApiResponse::success(
             message: TopicMessages::DELETE_SUCCESS,
         );
+    }
+
+    private function isAdmin(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null && ($user->role ?? null) === Roles::ADMIN;
     }
 }

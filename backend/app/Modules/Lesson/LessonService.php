@@ -4,16 +4,18 @@ namespace App\Modules\Lesson;
 
 use App\Constants\CommonMessages;
 use App\Constants\LessonMessages;
+use App\Modules\Grade\GradeService;
+use App\Modules\Quiz\QuizService;
 use App\Modules\Topic\TopicService;
 use App\Utils\ApiException;
 use App\Utils\SlugHelper;
-use Illuminate\Database\Eloquent\Collection;
 
 class LessonService
 {
     public function __construct(
         private readonly LessonRepository $lessonRepository,
         private readonly TopicService $topicService,
+        private readonly GradeService $gradeService,
     ) {}
 
     public function create(
@@ -64,19 +66,111 @@ class LessonService
         ]);
     }
 
-    public function getAll(?int $topicId = null, ?bool $isPublished = null, bool $isAdmin = false): Collection
-    {
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAll(
+        ?int $topicId = null,
+        ?bool $isPublished = null,
+        bool $isAdmin = false,
+        ?int $gradeId = null,
+        ?string $search = null,
+    ): array {
         if (! $isAdmin && $isPublished === false) {
             throw new ApiException(403, CommonMessages::FORBIDDEN_DEFAULT);
         }
 
         $effectivePublished = $isAdmin ? $isPublished : true;
 
+        if ($gradeId !== null) {
+            $this->gradeService->getById($gradeId);
+        }
+
         if ($topicId !== null) {
             $this->topicService->getById($topicId);
         }
 
-        return $this->lessonRepository->findAll($topicId, $effectivePublished, true);
+        $cleanSearch = $search !== null ? trim($search) : null;
+        if ($cleanSearch === '') {
+            $cleanSearch = null;
+        }
+
+        $lessons = $this->lessonRepository->findAll($topicId, $effectivePublished, true, $gradeId, $cleanSearch);
+        $formatted = [];
+
+        foreach ($lessons as $lesson) {
+            $formatted[] = $this->formatLessonSummary($lesson);
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getStats(int $lessonId): array
+    {
+        $lesson = $this->getById($lessonId, isAdmin: true);
+        $rawStats = $this->lessonRepository->findStats($lesson, QuizService::PASS_SCORE);
+
+        $startedCount = $rawStats['started_students_count'];
+        $completedCount = $rawStats['completed_students_count'];
+        $attemptsCount = $rawStats['quiz_attempts_count'];
+        $passedCount = $rawStats['passed_quiz_attempts_count'];
+        $averageScore = $rawStats['average_quiz_score'];
+
+        return [
+            'lesson_id' => (int) $lesson->id,
+            'started_students_count' => $startedCount,
+            'completed_students_count' => $completedCount,
+            'completion_rate' => $startedCount > 0
+                ? round(($completedCount / $startedCount) * 100, 2)
+                : 0.0,
+            'quiz_attempts_count' => $attemptsCount,
+            'passed_quiz_attempts_count' => $passedCount,
+            'average_quiz_score' => $averageScore !== null
+                ? round($averageScore, 2)
+                : null,
+            'quiz_pass_rate' => $attemptsCount > 0
+                ? round(($passedCount / $attemptsCount) * 100, 2)
+                : null,
+        ];
+    }
+
+    private function formatLessonSummary(Lesson $lesson): array
+    {
+        $payload = [
+            'id' => (int) $lesson->id,
+            'topic_id' => (int) $lesson->topic_id,
+            'title' => (string) $lesson->title,
+            'slug' => (string) $lesson->slug,
+            'description' => $lesson->description,
+            'thumbnail' => $lesson->thumbnail,
+            'is_published' => (bool) $lesson->is_published,
+            'order_index' => (int) $lesson->order_index,
+            'questions_count' => (int) ($lesson->questions_count ?? 0),
+            'created_at' => $lesson->created_at?->toJSON(),
+            'updated_at' => $lesson->updated_at?->toJSON(),
+        ];
+
+        if ($lesson->relationLoaded('topic') && $lesson->topic !== null) {
+            $payload['topic'] = [
+                'id' => (int) $lesson->topic->id,
+                'grade_id' => (int) $lesson->topic->grade_id,
+                'name' => (string) $lesson->topic->name,
+                'slug' => (string) $lesson->topic->slug,
+            ];
+
+            if ($lesson->topic->relationLoaded('grade') && $lesson->topic->grade !== null) {
+                $payload['grade'] = [
+                    'id' => (int) $lesson->topic->grade->id,
+                    'name' => (string) $lesson->topic->grade->name,
+                    'slug' => (string) $lesson->topic->grade->slug,
+                ];
+            }
+        }
+
+        return $payload;
     }
 
     public function getById(int $lessonId, bool $isAdmin = false): Lesson

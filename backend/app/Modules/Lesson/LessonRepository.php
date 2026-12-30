@@ -36,16 +36,34 @@ class LessonRepository
         ]);
     }
 
-    public function findAll(?int $topicId = null, ?bool $isPublished = null, bool $summaryOnly = true): Collection
-    {
+    public function findAll(
+        ?int $topicId = null,
+        ?bool $isPublished = null,
+        bool $summaryOnly = true,
+        ?int $gradeId = null,
+        ?string $search = null,
+    ): Collection {
         $query = Lesson::query();
 
         if ($summaryOnly) {
             $query->select(self::SUMMARY_COLUMNS);
         }
 
+        $query->with([
+            'topic:id,grade_id,name,slug',
+            'topic.grade:id,name,slug',
+        ])->withCount('questions');
+
         if ($isPublished !== null) {
             $query->where('is_published', $isPublished);
+        }
+
+        if ($gradeId !== null) {
+            $query->whereHas('topic', static fn ($topicQuery) => $topicQuery->where('grade_id', $gradeId));
+        }
+
+        if ($search !== null) {
+            $query->where('title', 'like', '%'.$search.'%');
         }
 
         if ($topicId !== null) {
@@ -61,6 +79,39 @@ class LessonRepository
             ->orderBy('order_index')
             ->orderBy('id')
             ->get();
+    }
+
+    /**
+     * @return array{
+     *     started_students_count: int,
+     *     completed_students_count: int,
+     *     quiz_attempts_count: int,
+     *     passed_quiz_attempts_count: int,
+     *     average_quiz_score: ?float
+     * }
+     */
+    public function findStats(Lesson $lesson, float $passScore): array
+    {
+        $progressStats = $lesson->lessonProgress()
+            ->selectRaw('COUNT(*) as started_count')
+            ->selectRaw('SUM(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) as completed_count')
+            ->first();
+
+        $quizStats = $lesson->quizAttempts()
+            ->selectRaw('COUNT(*) as attempts_count')
+            ->selectRaw('SUM(CASE WHEN score >= ? THEN 1 ELSE 0 END) as passed_count', [$passScore])
+            ->selectRaw('AVG(score) as avg_score')
+            ->first();
+
+        return [
+            'started_students_count' => (int) ($progressStats->started_count ?? 0),
+            'completed_students_count' => (int) ($progressStats->completed_count ?? 0),
+            'quiz_attempts_count' => (int) ($quizStats->attempts_count ?? 0),
+            'passed_quiz_attempts_count' => (int) ($quizStats->passed_count ?? 0),
+            'average_quiz_score' => $quizStats?->avg_score !== null
+                ? (float) $quizStats->avg_score
+                : null,
+        ];
     }
 
     public function findById(int $lessonId): ?Lesson

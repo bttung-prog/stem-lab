@@ -2,6 +2,7 @@
 
 namespace App\Modules\Grade;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class GradeRepository
@@ -15,9 +16,13 @@ class GradeRepository
         ]);
     }
 
-    public function findAll(): Collection
+    public function findAll(bool $isAdmin = false): Collection
     {
-        return Grade::orderBy('order_index')
+        $query = Grade::query();
+        $this->applyCounts($query, $isAdmin);
+
+        return $query
+            ->orderBy('order_index')
             ->orderBy('id')
             ->get();
     }
@@ -25,6 +30,33 @@ class GradeRepository
     public function findById(int $gradeId): ?Grade
     {
         return Grade::find($gradeId);
+    }
+
+    public function findByIdWithCounts(int $gradeId, bool $isAdmin = false): ?Grade
+    {
+        $query = Grade::query();
+        $this->applyCounts($query, $isAdmin);
+
+        return $query->find($gradeId);
+    }
+
+    private function applyCounts(Builder $query, bool $isAdmin): void
+    {
+        if ($isAdmin) {
+            // Count all related topics and lessons, and count published lessons separately
+            $query->withCount([
+                'topics',
+                'lessons',
+                'lessons as published_lessons_count' => static fn ($lessonQuery) => $lessonQuery->where('lessons.is_published', true),
+            ]);
+
+            return;
+        }
+
+        $query->withCount([
+            'topics',
+            'lessons' => static fn ($lessonQuery) => $lessonQuery->where('lessons.is_published', true),
+        ]);
     }
 
     public function findByName(string $name, ?int $excludeId = null): ?Grade

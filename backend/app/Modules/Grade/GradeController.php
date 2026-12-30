@@ -3,6 +3,7 @@
 namespace App\Modules\Grade;
 
 use App\Constants\GradeMessages;
+use App\Constants\Roles;
 use App\Utils\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,9 +31,11 @@ final class GradeController
         );
     }
 
-    public function getAll(): JsonResponse
+    public function getAll(Request $request): JsonResponse
     {
-        $grades = $this->gradeService->getAll();
+        $grades = $this->gradeService->getAll(
+            isAdmin: $this->isAdmin($request),
+        );
 
         return ApiResponse::success(
             data: $grades,
@@ -40,9 +43,12 @@ final class GradeController
         );
     }
 
-    public function getById(int $id): JsonResponse
+    public function getById(Request $request, int $id): JsonResponse
     {
-        $grade = $this->gradeService->getById($id);
+        $grade = $this->gradeService->getDetailById(
+            gradeId: $id,
+            isAdmin: $this->isAdmin($request),
+        );
 
         return ApiResponse::success(
             data: $grade,
@@ -70,5 +76,12 @@ final class GradeController
         return ApiResponse::success(
             message: GradeMessages::DELETE_SUCCESS,
         );
+    }
+
+    private function isAdmin(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null && ($user->role ?? null) === Roles::ADMIN;
     }
 }
