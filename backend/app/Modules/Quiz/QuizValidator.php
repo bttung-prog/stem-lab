@@ -68,9 +68,25 @@ final class QuizValidator
         ];
     }
 
+    public static function getAllAttempts(): array
+    {
+        return [
+            'user_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'lesson_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'topic_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'grade_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'passed' => ['sometimes', 'nullable', 'in:true,false,1,0'],
+            'page' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
+        ];
+    }
+
     public static function messages(): array
     {
         return [
+            'user_id.integer' => 'Mã người dùng phải là số nguyên',
+            'user_id.min' => 'Mã người dùng phải lớn hơn hoặc bằng 1',
+            'passed.in' => 'Trạng thái đạt phải là true, false, 1 hoặc 0',
             'lesson_id.required' => 'Bài học là bắt buộc',
             'lesson_id.integer' => 'Mã bài học phải là số nguyên',
             'lesson_id.min' => 'Mã bài học phải lớn hơn hoặc bằng 1',

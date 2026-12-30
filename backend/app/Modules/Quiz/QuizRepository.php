@@ -163,4 +163,74 @@ class QuizRepository
 
         return $query->first();
     }
+
+    /**
+     * @return array{items: Collection, total: int}
+     */
+    public function findAllAttempts(
+        ?int $userId = null,
+        ?int $lessonId = null,
+        ?int $topicId = null,
+        ?int $gradeId = null,
+        ?bool $passed = null,
+        float $passScore = 5.0,
+        int $page = 1,
+        int $perPage = 20,
+    ): array {
+        $baseQuery = QuizAttempt::query()
+            ->join('lessons', 'lessons.id', '=', 'quiz_attempts.lesson_id')
+            ->join('topics', 'topics.id', '=', 'lessons.topic_id');
+
+        if ($userId !== null) {
+            $baseQuery->where('quiz_attempts.user_id', $userId);
+        }
+
+        if ($lessonId !== null) {
+            $baseQuery->where('quiz_attempts.lesson_id', $lessonId);
+        }
+
+        if ($topicId !== null) {
+            $baseQuery->where('lessons.topic_id', $topicId);
+        }
+
+        if ($gradeId !== null) {
+            $baseQuery->where('topics.grade_id', $gradeId);
+        }
+
+        if ($passed === true) {
+            $baseQuery->where('quiz_attempts.score', '>=', $passScore);
+        } elseif ($passed === false) {
+            $baseQuery->where('quiz_attempts.score', '<', $passScore);
+        }
+
+        $total = (clone $baseQuery)->count();
+
+        $items = $total === 0
+            ? new Collection
+            : (clone $baseQuery)
+                ->select(self::ATTEMPT_SUMMARY_COLUMNS)
+                ->with([
+                    'user:id,username,fullname,email',
+                    'lesson:id,topic_id,title,slug,thumbnail,order_index',
+                ])
+                ->orderByDesc('quiz_attempts.created_at')
+                ->orderByDesc('quiz_attempts.id')
+                ->forPage($page, $perPage)
+                ->get();
+
+        return [
+            'items' => $items,
+            'total' => $total,
+        ];
+    }
+
+    public function findAttemptById(int $attemptId): ?QuizAttempt
+    {
+        return QuizAttempt::query()
+            ->with([
+                'user:id,username,fullname,email',
+                'lesson:id,topic_id,title,slug,thumbnail,order_index',
+            ])
+            ->find($attemptId);
+    }
 }

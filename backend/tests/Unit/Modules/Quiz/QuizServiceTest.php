@@ -887,6 +887,119 @@ class QuizServiceTest extends TestCase
         $this->quizService->getAttemptDetail(999, 7, includeUnpublished: false);
     }
 
+    public function test_get_all_attempts_validates_filters_and_formats_user_lesson_and_pagination(): void
+    {
+        $user = $this->makeUser(7);
+        $user->username = 'student_07';
+        $user->fullname = 'Student Seven';
+        $user->email = 's7@example.com';
+
+        $grade = new Grade;
+        $grade->id = 1;
+        $topic = new Topic;
+        $topic->id = 2;
+        $lesson = $this->makeLesson(5);
+
+        $attempt = $this->makeAttempt([
+            'id' => 60,
+            'user_id' => 7,
+            'lesson_id' => 5,
+            'score' => 7.5,
+            'correct_count' => 3,
+            'total_questions' => 4,
+            'answers_detail' => [['question_id' => 10]],
+        ]);
+        $attempt->setRelation('user', $user);
+        $attempt->setRelation('lesson', $lesson);
+
+        $this->userService->shouldReceive('getById')->once()->with(7)->andReturn($user);
+        $this->gradeService->shouldReceive('getById')->once()->with(1)->andReturn($grade);
+        $this->topicService->shouldReceive('getById')->once()->with(2)->andReturn($topic);
+        $this->lessonService->shouldReceive('getById')->once()->with(5, true)->andReturn($lesson);
+
+        $this->quizRepository
+            ->shouldReceive('findAllAttempts')
+            ->once()
+            ->with(7, 5, 2, 1, true, QuizService::PASS_SCORE, 2, 10)
+            ->andReturn([
+                'items' => new Collection([$attempt]),
+                'total' => 21,
+            ]);
+
+        $result = $this->quizService->getAllAttempts(
+            userId: 7,
+            lessonId: 5,
+            topicId: 2,
+            gradeId: 1,
+            passed: true,
+            page: 2,
+            perPage: 10,
+        );
+
+        $this->assertCount(1, $result['data']);
+        $this->assertArrayNotHasKey('answers_detail', $result['data'][0]);
+        $this->assertSame([
+            'id' => 7,
+            'username' => 'student_07',
+            'fullname' => 'Student Seven',
+            'email' => 's7@example.com',
+        ], $result['data'][0]['user']);
+        $this->assertSame('Bài học 5', $result['data'][0]['lesson']['title']);
+        $this->assertSame([
+            'pagination' => [
+                'current_page' => 2,
+                'per_page' => 10,
+                'total' => 21,
+                'last_page' => 3,
+            ],
+        ], $result['meta']);
+    }
+
+    public function test_get_attempt_detail_by_id_returns_detail_with_user_and_throws_404_when_missing(): void
+    {
+        $user = $this->makeUser(7);
+        $user->username = 'student_07';
+        $user->fullname = 'Student Seven';
+        $user->email = 's7@example.com';
+
+        $lesson = $this->makeLesson(5);
+        $attempt = $this->makeAttempt([
+            'id' => 61,
+            'user_id' => 7,
+            'lesson_id' => 5,
+            'score' => 8.0,
+            'correct_count' => 4,
+            'total_questions' => 5,
+            'answers_detail' => [['question_id' => 10, 'is_correct' => true]],
+        ]);
+        $attempt->setRelation('user', $user);
+        $attempt->setRelation('lesson', $lesson);
+
+        $this->quizRepository
+            ->shouldReceive('findAttemptById')
+            ->once()
+            ->with(61)
+            ->andReturn($attempt);
+
+        $detail = $this->quizService->getAttemptDetailById(61);
+        $this->assertSame(61, $detail['id']);
+        $this->assertSame([['question_id' => 10, 'is_correct' => true]], $detail['answers_detail']);
+        $this->assertSame('student_07', $detail['user']['username']);
+        $this->assertSame('Bài học 5', $detail['lesson']['title']);
+
+        $this->quizRepository
+            ->shouldReceive('findAttemptById')
+            ->once()
+            ->with(999)
+            ->andReturnNull();
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionCode(404);
+        $this->expectExceptionMessage(QuizMessages::ATTEMPT_NOT_FOUND);
+
+        $this->quizService->getAttemptDetailById(999);
+    }
+
     public function test_get_quiz_by_lesson_propagates_404_when_lesson_missing(): void
     {
         $this->lessonService

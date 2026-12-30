@@ -442,6 +442,88 @@ class QuizService
         return $this->formatAttempt($attempt, includeDetail: true, includeLesson: true);
     }
 
+    /**
+     * @return array{data: array<int, array<string, mixed>>, meta: array<string, mixed>}
+     */
+    public function getAllAttempts(
+        ?int $userId = null,
+        ?int $lessonId = null,
+        ?int $topicId = null,
+        ?int $gradeId = null,
+        ?bool $passed = null,
+        int $page = 1,
+        int $perPage = self::DEFAULT_PER_PAGE,
+    ): array {
+        if ($userId !== null) {
+            $this->userService->getById($userId);
+        }
+
+        if ($gradeId !== null) {
+            $this->gradeService->getById($gradeId);
+        }
+
+        if ($topicId !== null) {
+            $this->topicService->getById($topicId);
+        }
+
+        if ($lessonId !== null) {
+            $this->lessonService->getById($lessonId, isAdmin: true);
+        }
+
+        $result = $this->quizRepository->findAllAttempts(
+            userId: $userId,
+            lessonId: $lessonId,
+            topicId: $topicId,
+            gradeId: $gradeId,
+            passed: $passed,
+            passScore: self::PASS_SCORE,
+            page: $page,
+            perPage: $perPage,
+        );
+
+        $formattedItems = [];
+
+        foreach ($result['items'] as $attempt) {
+            $formattedItems[] = $this->formatAttempt(
+                attempt: $attempt,
+                includeDetail: false,
+                includeLesson: true,
+                includeUser: true,
+            );
+        }
+
+        $total = $result['total'];
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        return [
+            'data' => $formattedItems,
+            'meta' => [
+                'pagination' => [
+                    'current_page' => $page,
+                    'per_page' => $perPage,
+                    'total' => $total,
+                    'last_page' => $lastPage,
+                ],
+            ],
+        ];
+    }
+
+    public function getAttemptDetailById(int $attemptId): array
+    {
+        $attempt = $this->quizRepository->findAttemptById($attemptId);
+
+        if (! $attempt) {
+            throw new ApiException(404, QuizMessages::ATTEMPT_NOT_FOUND);
+        }
+
+        return $this->formatAttempt(
+            attempt: $attempt,
+            includeDetail: true,
+            includeLesson: true,
+            includeUser: true,
+        );
+    }
+
     private function findQuestionOrFail(int $questionId): Question
     {
         $question = $this->quizRepository->findQuestionById($questionId);
@@ -597,8 +679,12 @@ class QuizService
         return $payload;
     }
 
-    private function formatAttempt(QuizAttempt $attempt, bool $includeDetail, bool $includeLesson): array
-    {
+    private function formatAttempt(
+        QuizAttempt $attempt,
+        bool $includeDetail,
+        bool $includeLesson,
+        bool $includeUser = false,
+    ): array {
         $score = round((float) $attempt->score, 2);
 
         $payload = [
@@ -616,6 +702,15 @@ class QuizService
 
         if ($includeDetail) {
             $payload['answers_detail'] = $attempt->answers_detail ?? [];
+        }
+
+        if ($includeUser && $attempt->relationLoaded('user') && $attempt->user !== null) {
+            $payload['user'] = [
+                'id' => (int) $attempt->user->id,
+                'username' => (string) $attempt->user->username,
+                'fullname' => (string) $attempt->user->fullname,
+                'email' => (string) $attempt->user->email,
+            ];
         }
 
         if ($includeLesson && $attempt->relationLoaded('lesson') && $attempt->lesson !== null) {

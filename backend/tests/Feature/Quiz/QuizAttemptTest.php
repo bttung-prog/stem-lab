@@ -614,6 +614,204 @@ class QuizAttemptTest extends TestCase
             ->assertStatus(405);
     }
 
+    public function test_admin_all_attempts_and_direct_detail_require_admin_and_support_filters_and_pagination(): void
+    {
+        $this->getJson('/api/v1/quizzes/attempts')
+            ->assertStatus(401)
+            ->assertJson(['message' => AuthMessages::UNAUTHORIZED]);
+
+        $this->getJson('/api/v1/quizzes/attempts/1')
+            ->assertStatus(401)
+            ->assertJson(['message' => AuthMessages::UNAUTHORIZED]);
+
+        $admin = $this->createUser('admin_all_att', 'admin_all@example.com', Roles::ADMIN);
+        $studentA = $this->createUser('student_a', 'student_a@example.com', Roles::STUDENT);
+        $studentB = $this->createUser('student_b', 'student_b@example.com', Roles::STUDENT);
+
+        $studentToken = $this->tokenFor($studentA);
+
+        $this->withHeader('Authorization', "Bearer {$studentToken}")
+            ->getJson('/api/v1/quizzes/attempts')
+            ->assertStatus(403)
+            ->assertJson(['message' => CommonMessages::FORBIDDEN_DEFAULT]);
+
+        $this->withHeader('Authorization', "Bearer {$studentToken}")
+            ->getJson('/api/v1/quizzes/attempts/1')
+            ->assertStatus(403)
+            ->assertJson(['message' => CommonMessages::FORBIDDEN_DEFAULT]);
+
+        $grade6 = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
+        $grade7 = Grade::create(['name' => 'Lớp 7', 'slug' => 'lop-7', 'order_index' => 2]);
+
+        $g6Topic = Topic::create(['grade_id' => $grade6->id, 'name' => 'G6 Topic', 'slug' => 'g6-topic', 'order_index' => 1]);
+        $g7Topic = Topic::create(['grade_id' => $grade7->id, 'name' => 'G7 Topic', 'slug' => 'g7-topic', 'order_index' => 1]);
+
+        $g6Published = Lesson::create(['topic_id' => $g6Topic->id, 'title' => 'Bài G6 Pub', 'slug' => 'bai-g6-pub', 'is_published' => true, 'order_index' => 1]);
+        $g6Draft = Lesson::create(['topic_id' => $g6Topic->id, 'title' => 'Bài G6 Draft', 'slug' => 'bai-g6-draft', 'is_published' => false, 'order_index' => 2]);
+        $g7Published = Lesson::create(['topic_id' => $g7Topic->id, 'title' => 'Bài G7 Pub', 'slug' => 'bai-g7-pub', 'is_published' => true, 'order_index' => 1]);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-28 01:00:00', 'UTC'));
+        $att1 = QuizAttempt::create([
+            'user_id' => $studentA->id,
+            'lesson_id' => $g6Published->id,
+            'score' => 4.99,
+            'correct_count' => 2,
+            'total_questions' => 5,
+            'answers_detail' => [['question_id' => 1]],
+        ]);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-28 02:00:00', 'UTC'));
+        $att2 = QuizAttempt::create([
+            'user_id' => $studentB->id,
+            'lesson_id' => $g6Draft->id,
+            'score' => 5.0,
+            'correct_count' => 5,
+            'total_questions' => 10,
+            'answers_detail' => [['question_id' => 2, 'question_content' => 'Câu nháp B']],
+        ]);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-28 03:00:00', 'UTC'));
+        $att3 = QuizAttempt::create([
+            'user_id' => $studentA->id,
+            'lesson_id' => $g7Published->id,
+            'score' => 9.0,
+            'correct_count' => 9,
+            'total_questions' => 10,
+            'answers_detail' => [['question_id' => 3]],
+        ]);
+
+        $adminToken = $this->tokenFor($admin);
+
+        // Page 1, per_page 2 -> newest first [att3, att2], includes user & lesson, omits answers_detail
+        $page1 = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?page=1&per_page=2')
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => QuizMessages::GET_ATTEMPTS_SUCCESS,
+                'meta' => [
+                    'pagination' => [
+                        'current_page' => 1,
+                        'per_page' => 2,
+                        'total' => 3,
+                        'last_page' => 2,
+                    ],
+                ],
+            ]);
+
+        $this->assertSame([$att3->id, $att2->id], array_column($page1->json('data'), 'id'));
+        $this->assertArrayNotHasKey('answers_detail', $page1->json('data.0'));
+        $this->assertSame([
+            'id' => $studentA->id,
+            'username' => 'student_a',
+            'fullname' => 'Test User',
+            'email' => 'student_a@example.com',
+        ], $page1->json('data.0.user'));
+        $this->assertArrayNotHasKey('password', $page1->json('data.0.user'));
+        $this->assertSame('Bài G7 Pub', $page1->json('data.0.lesson.title'));
+
+        // Page 2 -> [att1]
+        $page2 = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?page=2&per_page=2')
+            ->assertOk();
+        $this->assertSame([$att1->id], array_column($page2->json('data'), 'id'));
+
+        // Filter by user_id
+        $byUserB = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson("/api/v1/quizzes/attempts?user_id={$studentB->id}")
+            ->assertOk();
+        $this->assertSame([$att2->id], array_column($byUserB->json('data'), 'id'));
+
+        // Filter by grade_id, topic_id, draft lesson_id
+        $byGrade6 = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson("/api/v1/quizzes/attempts?grade_id={$grade6->id}")
+            ->assertOk();
+        $this->assertSame([$att2->id, $att1->id], array_column($byGrade6->json('data'), 'id'));
+
+        $byTopic7 = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson("/api/v1/quizzes/attempts?topic_id={$g7Topic->id}")
+            ->assertOk();
+        $this->assertSame([$att3->id], array_column($byTopic7->json('data'), 'id'));
+
+        $byDraftLesson = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson("/api/v1/quizzes/attempts?lesson_id={$g6Draft->id}")
+            ->assertOk();
+        $this->assertSame([$att2->id], array_column($byDraftLesson->json('data'), 'id'));
+
+        // Filter by passed boundary (5.0 passes, 4.99 fails)
+        $passedOnly = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?passed=true')
+            ->assertOk();
+        $this->assertSame([$att3->id, $att2->id], array_column($passedOnly->json('data'), 'id'));
+
+        $failedOnly = $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?passed=0')
+            ->assertOk();
+        $this->assertSame([$att1->id], array_column($failedOnly->json('data'), 'id'));
+
+        // Direct detail by attemptId (including unpublished lesson attempt)
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson("/api/v1/quizzes/attempts/{$att2->id}")
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => QuizMessages::GET_ATTEMPT_DETAIL_SUCCESS,
+                'data' => [
+                    'id' => $att2->id,
+                    'score' => 5,
+                    'passed' => true,
+                    'answers_detail' => [['question_id' => 2, 'question_content' => 'Câu nháp B']],
+                    'user' => [
+                        'id' => $studentB->id,
+                        'username' => 'student_b',
+                        'fullname' => 'Test User',
+                        'email' => 'student_b@example.com',
+                    ],
+                    'lesson' => [
+                        'id' => $g6Draft->id,
+                        'title' => 'Bài G6 Draft',
+                    ],
+                ],
+            ]);
+
+        // 404 cases
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts/99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => QuizMessages::ATTEMPT_NOT_FOUND]);
+
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?user_id=99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => UserMessages::NOT_FOUND]);
+
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?grade_id=99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => GradeMessages::NOT_FOUND]);
+
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?topic_id=99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => TopicMessages::NOT_FOUND]);
+
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?lesson_id=99999')
+            ->assertStatus(404)
+            ->assertJson(['message' => LessonMessages::NOT_FOUND]);
+
+        // 422 validation errors
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->getJson('/api/v1/quizzes/attempts?user_id=0&passed=maybe&page=0&per_page=101')
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['user_id', 'passed', 'page', 'per_page']]);
+
+        // Delete endpoint is not exposed
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->deleteJson("/api/v1/quizzes/attempts/{$att1->id}")
+            ->assertStatus(405);
+    }
+
     /**
      * @return array{0: Question, 1: QuestionOption, 2: QuestionOption}
      */
