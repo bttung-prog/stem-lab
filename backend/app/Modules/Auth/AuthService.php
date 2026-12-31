@@ -48,7 +48,9 @@ class AuthService
 
     public function login(string $username, string $password): array
     {
-        $user = $this->userService->findByUsername($username);
+        $user = str_contains($username, '@')
+            ? $this->userService->findByEmail($username)
+            : $this->userService->findByUsername($username);
 
         if (! $user) {
             throw new ApiException(401, AuthMessages::INVALID_CREDENTIALS);

@@ -79,6 +79,36 @@ class LoginTest extends TestCase
         $this->assertNotNull($user->lastlogin);
     }
 
+    public function test_login_succeeds_with_email_identifier(): void
+    {
+        $user = User::create([
+            'username' => 'admin_test',
+            'email' => 'admin@example.com',
+            'password' => PasswordHelper::hashPassword('Admin@123'),
+            'fullname' => 'Admin Test',
+            'role' => Roles::ADMIN,
+            'status' => UserStatuses::ACTIVE,
+        ]);
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'username' => '  ADMIN@Example.com ',
+            'password' => 'Admin@123',
+        ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'message' => AuthMessages::LOGIN_SUCCESS,
+                'data' => [
+                    'user' => [
+                        'id' => $user->id,
+                        'username' => 'admin_test',
+                        'role' => Roles::ADMIN,
+                    ],
+                ],
+            ]);
+    }
+
     public function test_login_rejects_unknown_username(): void
     {
         $response = $this->postJson('/api/v1/auth/login', [
