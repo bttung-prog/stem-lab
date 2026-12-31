@@ -13,6 +13,16 @@ import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { getApiErrorMessage } from "@/lib/axios";
 
+function resolvePostLoginDestination(user) {
+  if (typeof window !== "undefined") {
+    const nextParam = new URLSearchParams(window.location.search).get("next");
+    if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")) {
+      return nextParam;
+    }
+  }
+  return user?.role === "admin" ? "/admin" : "/";
+}
+
 export default function LoginForm() {
   const router = useRouter();
   const { login } = useAuth();
@@ -51,7 +61,7 @@ export default function LoginForm() {
       setStatusMessage(
         result?.message || "Đăng nhập thành công! Đang chuyển hướng...",
       );
-      router.replace("/");
+      router.replace(resolvePostLoginDestination(result?.data?.user));
     } catch (error) {
       setErrorMessage(
         getApiErrorMessage(error, "Đăng nhập thất bại. Vui lòng thử lại."),

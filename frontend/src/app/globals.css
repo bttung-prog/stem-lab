@@ -19,6 +19,30 @@
   --text-primary: #1e293b;
   --text-secondary: #334155;
   --text-muted: #64748b;
+
+  /* Admin workspace tokens (WCAG AA verified in DESIGN.md) */
+  --admin-brand-mark: #16a34a;
+  --admin-primary: #15803d;
+  --admin-primary-hover: #166534;
+  --admin-primary-deep: #14532d;
+  --admin-primary-tint: #e8f5ec;
+  --admin-primary-subtle: #f0fdf4;
+  --admin-canvas: #f6f8f5;
+  --admin-surface: #ffffff;
+  --admin-surface-muted: #f0f4f1;
+  --admin-border: #dde5df;
+  --admin-border-control: #7b8c81;
+  --admin-border-control-surface: #829287;
+  --admin-ink: #0f172a;
+  --admin-ink-secondary: #334155;
+  --admin-ink-muted: #4b5b52;
+  --admin-accent: #c2410c;
+  --admin-accent-text: #9a3412;
+  --admin-accent-bg: #fff7ed;
+  --admin-danger: #b91c1c;
+  --admin-danger-text: #991b1b;
+  --admin-danger-bg: #fef2f2;
+  --admin-focus-ring: #15803d;
 }
 
 @theme inline {
@@ -36,7 +60,79 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-admin-brand-mark: var(--admin-brand-mark);
+  --color-admin-primary: var(--admin-primary);
+  --color-admin-primary-hover: var(--admin-primary-hover);
+  --color-admin-primary-deep: var(--admin-primary-deep);
+  --color-admin-primary-tint: var(--admin-primary-tint);
+  --color-admin-primary-subtle: var(--admin-primary-subtle);
+  --color-admin-canvas: var(--admin-canvas);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-surface-muted: var(--admin-surface-muted);
+  --color-admin-border: var(--admin-border);
+  --color-admin-border-control: var(--admin-border-control);
+  --color-admin-border-control-surface: var(--admin-border-control-surface);
+  --color-admin-ink: var(--admin-ink);
+  --color-admin-ink-secondary: var(--admin-ink-secondary);
+  --color-admin-ink-muted: var(--admin-ink-muted);
+  --color-admin-accent: var(--admin-accent);
+  --color-admin-accent-text: var(--admin-accent-text);
+  --color-admin-accent-bg: var(--admin-accent-bg);
+  --color-admin-danger: var(--admin-danger);
+  --color-admin-danger-text: var(--admin-danger-text);
+  --color-admin-danger-bg: var(--admin-danger-bg);
   --font-sans: var(--font-roboto), Arial, sans-serif;
+}
+
+@layer base {
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="range"],
+  input[type="color"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+.admin-scope :focus-visible {
+  outline: 2px solid var(--admin-focus-ring);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-scroll-hint {
+  background:
+    linear-gradient(to right, var(--admin-surface) 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(to left, var(--admin-surface) 30%, rgba(255, 255, 255, 0)),
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0));
+  background-position: 0 0, 100% 0, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  background-size: 32px 100%, 32px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 
 html {

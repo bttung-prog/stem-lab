@@ -138,7 +138,21 @@ export default function GoogleAuthButton({
             try {
               const result = await callbacksRef.current.loginWithGoogle(idToken);
               callbacksRef.current.onSuccess?.(result);
-              callbacksRef.current.router.replace("/");
+              let destination =
+                result?.data?.user?.role === "admin" ? "/admin" : "/";
+              if (typeof window !== "undefined") {
+                const nextParam = new URLSearchParams(
+                  window.location.search,
+                ).get("next");
+                if (
+                  nextParam &&
+                  nextParam.startsWith("/") &&
+                  !nextParam.startsWith("//")
+                ) {
+                  destination = nextParam;
+                }
+              }
+              callbacksRef.current.router.replace(destination);
             } catch (error) {
               callbacksRef.current.onError?.(
                 getApiErrorMessage(

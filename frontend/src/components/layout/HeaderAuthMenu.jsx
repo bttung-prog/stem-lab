@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ShieldIcon } from "@/components/icons/AdminIcons";
 import { ChevronDownIcon, LogOutIcon } from "@/components/icons/UiIcons";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -142,7 +143,18 @@ export default function HeaderAuthMenu() {
             )}
           </div>
 
-          <div className="pt-1">
+          <div className="space-y-0.5 pt-1">
+            {user.role === "admin" && (
+              <Link
+                href="/admin"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-admin-primary-hover transition-colors hover:bg-admin-primary-subtle"
+              >
+                <ShieldIcon className="h-4 w-4 shrink-0" strokeWidth={1.9} />
+                <span>Trang quản trị</span>
+              </Link>
+            )}
             <button
               type="button"
               role="menuitem"
