@@ -6,13 +6,20 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export default function GuestOnlyGuard({ children }) {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.replace("/");
+      let target = user?.role === "admin" ? "/admin" : "/";
+      if (typeof window !== "undefined") {
+        const nextParam = new URLSearchParams(window.location.search).get("next");
+        if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")) {
+          target = nextParam;
+        }
+      }
+      router.replace(target);
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, router, user]);
 
   if (isLoading || isAuthenticated) {
     return (
