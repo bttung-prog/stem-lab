@@ -221,13 +221,16 @@ class LessonService
 
         if (array_key_exists('title', $data)) {
             $cleanTitle = trim((string) $data['title']);
-            $slug = SlugHelper::generate($cleanTitle, LessonMessages::INVALID_TITLE);
 
-            $titleChanged = true;
-            $targetTitle = $cleanTitle;
-            $targetSlug = $slug;
-            $updateData['title'] = $cleanTitle;
-            $updateData['slug'] = $slug;
+            if ($cleanTitle !== $lesson->title) {
+                $slug = SlugHelper::generate($cleanTitle, LessonMessages::INVALID_TITLE);
+
+                $titleChanged = true;
+                $targetTitle = $cleanTitle;
+                $targetSlug = $slug;
+                $updateData['title'] = $cleanTitle;
+                $updateData['slug'] = $slug;
+            }
         }
 
         if ($topicChanged || $titleChanged) {
@@ -372,6 +375,7 @@ class LessonService
             throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
         }
 
+        $allowedTypes = ['concept', 'formula', 'pitfall'];
         $normalized = [];
 
         foreach ($sections as $section) {
@@ -380,23 +384,160 @@ class LessonService
             }
 
             $heading = $section['heading'] ?? null;
-            $body = $section['body'] ?? null;
 
-            if (! is_string($heading) || ! is_string($body)) {
+            if (! is_string($heading)) {
                 throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
             }
 
             $cleanHeading = trim($heading);
-            $cleanBody = trim($body);
 
-            if ($cleanHeading === '' || $cleanBody === '') {
+            if ($cleanHeading === '') {
                 throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
             }
 
-            $normalized[] = [
+            $item = [
                 'heading' => $cleanHeading,
-                'body' => $cleanBody,
             ];
+
+            if (array_key_exists('type', $section) && $section['type'] !== null) {
+                if (! is_string($section['type'])) {
+                    throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+                }
+
+                $cleanType = trim($section['type']);
+                if ($cleanType !== '') {
+                    if (! in_array($cleanType, $allowedTypes, true)) {
+                        throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+                    }
+
+                    $item['type'] = $cleanType;
+                }
+            }
+
+            $hasContent = false;
+
+            if (array_key_exists('body', $section) && $section['body'] !== null) {
+                if (! is_string($section['body'])) {
+                    throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+                }
+
+                $cleanBody = trim($section['body']);
+                if ($cleanBody !== '') {
+                    $item['body'] = $cleanBody;
+                    $hasContent = true;
+                }
+            }
+
+            if (array_key_exists('points', $section) && $section['points'] !== null) {
+                $cleanPoints = $this->normalizeTheoryPoints($section['points']);
+                if ($cleanPoints !== []) {
+                    $item['points'] = $cleanPoints;
+                    $hasContent = true;
+                }
+            }
+
+            if (array_key_exists('formulas', $section) && $section['formulas'] !== null) {
+                $cleanFormulas = $this->normalizeTheoryFormulas($section['formulas']);
+                if ($cleanFormulas !== []) {
+                    $item['formulas'] = $cleanFormulas;
+                    $hasContent = true;
+                }
+            }
+
+            if (! $hasContent) {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $normalized[] = $item;
+        }
+
+        return $normalized;
+    }
+
+    private function normalizeTheoryPoints(mixed $points): array
+    {
+        if (! is_array($points) || ! array_is_list($points)) {
+            throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+        }
+
+        $normalized = [];
+
+        foreach ($points as $point) {
+            if (! is_array($point)) {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $text = $point['text'] ?? null;
+            if (! is_string($text)) {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $cleanText = trim($text);
+            if ($cleanText === '') {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $item = [];
+
+            if (array_key_exists('label', $point) && $point['label'] !== null) {
+                if (! is_string($point['label'])) {
+                    throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+                }
+
+                $cleanLabel = trim($point['label']);
+                if ($cleanLabel !== '') {
+                    $item['label'] = $cleanLabel;
+                }
+            }
+
+            $item['text'] = $cleanText;
+            $normalized[] = $item;
+        }
+
+        return $normalized;
+    }
+
+    private function normalizeTheoryFormulas(mixed $formulas): array
+    {
+        if (! is_array($formulas) || ! array_is_list($formulas)) {
+            throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+        }
+
+        $normalized = [];
+
+        foreach ($formulas as $formula) {
+            if (! is_array($formula)) {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $expression = $formula['expression'] ?? null;
+            if (! is_string($expression)) {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $cleanExpression = trim($expression);
+            if ($cleanExpression === '') {
+                throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+            }
+
+            $item = [
+                'expression' => $cleanExpression,
+            ];
+
+            foreach (['meaning', 'units', 'condition'] as $optionalField) {
+                if (array_key_exists($optionalField, $formula) && $formula[$optionalField] !== null) {
+                    if (! is_string($formula[$optionalField])) {
+                        throw new ApiException(422, LessonMessages::INVALID_THEORY_CONTENT);
+                    }
+
+                    $cleanValue = trim($formula[$optionalField]);
+                    if ($cleanValue !== '') {
+                        $item[$optionalField] = $cleanValue;
+                    }
+                }
+            }
+
+            $normalized[] = $item;
         }
 
         return $normalized;

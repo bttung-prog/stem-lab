@@ -152,13 +152,16 @@ class TopicService
 
         if (array_key_exists('name', $data)) {
             $cleanName = trim((string) $data['name']);
-            $slug = SlugHelper::generate($cleanName, TopicMessages::INVALID_NAME);
 
-            $nameChanged = true;
-            $targetName = $cleanName;
-            $targetSlug = $slug;
-            $updateData['name'] = $cleanName;
-            $updateData['slug'] = $slug;
+            if ($cleanName !== $topic->name) {
+                $slug = SlugHelper::generate($cleanName, TopicMessages::INVALID_NAME);
+
+                $nameChanged = true;
+                $targetName = $cleanName;
+                $targetSlug = $slug;
+                $updateData['name'] = $cleanName;
+                $updateData['slug'] = $slug;
+            }
         }
 
         if ($gradeChanged || $nameChanged) {
