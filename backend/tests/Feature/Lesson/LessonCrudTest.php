@@ -375,6 +375,152 @@ class LessonCrudTest extends TestCase
         $this->assertArrayNotHasKey('extra_key', $response->json('data.activities.0'));
     }
 
+    public function test_create_accepts_rich_theory_content_and_validates_nested_blocks(): void
+    {
+        $grade = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);
+        $topic = Topic::create(['grade_id' => $grade->id, 'name' => 'KHTN', 'slug' => 'khtn', 'order_index' => 1]);
+
+        $richTheory = [
+            [
+                'heading' => '  1. Khái niệm  ',
+                'type' => 'concept',
+                'body' => '  Đoạn mô tả chính  ',
+                'points' => [
+                    ['label' => '  Ý 1  ', 'text' => '  Nội dung ý 1  ', 'extra' => 'strip'],
+                ],
+                'unknown_key' => 'strip',
+            ],
+            [
+                'heading' => '2. Công thức',
+                'type' => 'formula',
+                'formulas' => [
+                    [
+                        'expression' => '  P = 10 * m  ',
+                        'meaning' => '  Trọng lượng  ',
+                        'units' => '  N, kg  ',
+                        'condition' => '  Gần đúng THCS  ',
+                        'bad' => 'strip',
+                    ],
+                ],
+            ],
+            [
+                'heading' => '3. Lưu ý',
+                'type' => 'pitfall',
+                'points' => [
+                    ['text' => 'Không dùng nhiệt kế y tế đo nước sôi'],
+                ],
+            ],
+        ];
+
+        $response = $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->postJson('/api/v1/lessons', [
+                'topic_id' => $topic->id,
+                'title' => 'Bài lý thuyết đầy đủ',
+                'theory_content' => $richTheory,
+            ])
+            ->assertStatus(201)
+            ->assertJson([
+                'data' => [
+                    'theory_content' => [
+                        [
+                            'heading' => '1. Khái niệm',
+                            'type' => 'concept',
+                            'body' => 'Đoạn mô tả chính',
+                            'points' => [
+                                ['label' => 'Ý 1', 'text' => 'Nội dung ý 1'],
+                            ],
+                        ],
+                        [
+                            'heading' => '2. Công thức',
+                            'type' => 'formula',
+                            'formulas' => [
+                                [
+                                    'expression' => 'P = 10 * m',
+                                    'meaning' => 'Trọng lượng',
+                                    'units' => 'N, kg',
+                                    'condition' => 'Gần đúng THCS',
+                                ],
+                            ],
+                        ],
+                        [
+                            'heading' => '3. Lưu ý',
+                            'type' => 'pitfall',
+                            'points' => [
+                                ['text' => 'Không dùng nhiệt kế y tế đo nước sôi'],
+                            ],
+                        ],
+                    ],
+                ],
+            ]);
+
+        $this->assertArrayNotHasKey('unknown_key', $response->json('data.theory_content.0'));
+        $this->assertArrayNotHasKey('extra', $response->json('data.theory_content.0.points.0'));
+        $this->assertArrayNotHasKey('bad', $response->json('data.theory_content.1.formulas.0'));
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->postJson('/api/v1/lessons', [
+                'topic_id' => $topic->id,
+                'title' => 'Bài có mảng points rỗng nhưng có body',
+                'theory_content' => [
+                    [
+                        'heading' => '1. Tổng quan',
+                        'type' => 'concept',
+                        'body' => 'Chỉ có đoạn văn, chưa có ý phụ',
+                        'points' => [],
+                        'formulas' => [],
+                    ],
+                ],
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('data.theory_content', [
+                [
+                    'heading' => '1. Tổng quan',
+                    'type' => 'concept',
+                    'body' => 'Chỉ có đoạn văn, chưa có ý phụ',
+                ],
+            ]);
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->postJson('/api/v1/lessons', [
+                'topic_id' => $topic->id,
+                'title' => 'Bài lý thuyết rỗng hoàn toàn',
+                'theory_content' => [
+                    [
+                        'heading' => 'Mục rỗng',
+                        'points' => [],
+                    ],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonStructure([
+                'errors' => [
+                    'theory_content.0.body',
+                ],
+            ]);
+
+        $this->withHeader('Authorization', "Bearer {$this->adminToken()}")
+            ->postJson('/api/v1/lessons', [
+                'topic_id' => $topic->id,
+                'title' => 'Bài lý thuyết lỗi',
+                'theory_content' => [
+                    [
+                        'heading' => 'Sai cấu trúc',
+                        'type' => 'invalid_type',
+                        'points' => [['label' => 'Thiếu text']],
+                        'formulas' => [['meaning' => 'Thiếu expression']],
+                    ],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonStructure([
+                'errors' => [
+                    'theory_content.0.type',
+                    'theory_content.0.points.0.text',
+                    'theory_content.0.formulas.0.expression',
+                ],
+            ]);
+    }
+
     public function test_create_accepts_explicit_zero_order_index_and_published_flag(): void
     {
         $grade = Grade::create(['name' => 'Lớp 6', 'slug' => 'lop-6', 'order_index' => 1]);

@@ -1,0 +1,888 @@
+{
+  "grade_slug": "lop-6",
+  "topics": [
+    {
+      "slug": "khtn",
+      "name": "Khoa học tự nhiên",
+      "description": "Thực hành các phép đo cơ bản, khảo sát sự chuyển thể của chất, lực đàn hồi – ma sát, thành phần không khí, tách chất khỏi hỗn hợp và quan sát thế giới tế bào dưới kính hiển vi.",
+      "highlights": [
+        "Các phép đo cơ bản, sự chuyển thể của chất, lực đàn hồi – ma sát và sự chuyển hóa năng lượng",
+        "Tìm hiểu tỉ lệ thể tích oxygen trong không khí, hòa tan và tách chất bằng phương pháp lọc – cô cạn",
+        "Sử dụng kính lúp, kính hiển vi quang học để quan sát tế bào thực vật, tế bào động vật và nguyên sinh vật"
+      ],
+      "order_index": 1
+    },
+    {
+      "slug": "toan",
+      "name": "Toán học",
+      "description": "Trải nghiệm trực quan về tính đối xứng trục, đối xứng tâm của các hình phẳng và thực hành tính xác suất thực nghiệm qua các phép thử lặp lại.",
+      "highlights": [
+        "Nhận biết và xác định trục đối xứng của các hình phẳng qua thao tác gấp hình",
+        "Kiểm tra tâm đối xứng của hình phẳng qua phép quay 180° quanh một điểm",
+        "Thực hiện phép thử ngẫu nhiên, liệt kê kết quả có thể và tính xác suất thực nghiệm"
+      ],
+      "order_index": 2
+    }
+  ],
+  "lessons": [
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-phep-do",
+      "title": "Thực hành các phép đo cơ bản",
+      "description": "Lựa chọn dụng cụ có giới hạn đo (GHĐ) và độ chia nhỏ nhất (ĐCNN) phù hợp để thực hành bốn hoạt động đo độc lập: chiều dài, khối lượng, thời gian và nhiệt độ theo đúng quy tắc.",
+      "thumbnail": "measurement",
+      "objectives": [
+        "Xác định đúng giới hạn đo (GHĐ) và độ chia nhỏ nhất (ĐCNN) trước khi thực hiện phép đo.",
+        "Phân biệt mục đích sử dụng của nhiệt kế phòng thí nghiệm và nhiệt kế y tế; không dùng nhiệt kế y tế để đo nhiệt độ nước đun nóng hay nước đá.",
+        "Thực hiện đúng thao tác hiệu chỉnh về vạch 0, đặt mắt vuông góc với vạch chia và ghi kết quả kèm đơn vị chuẩn (chiều dài: m, cm, mm; khối lượng: kg, g; thời gian: s; nhiệt độ thông dụng: °C, đơn vị SI: K)."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Kiến thức trọng tâm & Quy tắc đo chuẩn",
+          "type": "concept",
+          "body": "Để kết quả đo các đại lượng vật lý đạt độ chính xác cao, trước khi đo cần ước lượng đại lượng cần đo để chọn dụng cụ có Giới hạn đo (GHĐ) và Độ chia nhỏ nhất (ĐCNN) phù hợp.",
+          "points": [
+            {
+              "label": "Giới hạn đo (GHĐ)",
+              "text": "Là giá trị lớn nhất ghi trên dụng cụ đo (ví dụ thước kẻ 30 cm có GHĐ là 30 cm)."
+            },
+            {
+              "label": "Độ chia nhỏ nhất (ĐCNN)",
+              "text": "Là giá trị của khoảng cách giữa hai vạch chia liên tiếp trên dụng cụ đo (ví dụ thước chia mm có ĐCNN là 1 mm = 0,1 cm)."
+            },
+            {
+              "label": "5 bước thực hiện phép đo",
+              "text": "Ước lượng giá trị cần đo → Chọn dụng cụ đo phù hợp → Hiệu chỉnh dụng cụ về vạch 0 → Thực hiện đo & đặt mắt nhìn vuông góc với vạch chia → Đọc và ghi kết quả kèm đơn vị."
+            }
+          ]
+        },
+        {
+          "heading": "2. Đơn vị đo chuẩn & Công thức đổi đơn vị",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "1 m = 100 cm = 1 000 mm   |   1 km = 1 000 m",
+              "meaning": "Đo chiều dài (đơn vị chuẩn trong hệ SI: mét — ký hiệu m)",
+              "units": "Dụng cụ: thước thẳng, thước dây, thước cuộn"
+            },
+            {
+              "expression": "1 kg = 1 000 g   |   1 tấn = 1 000 kg",
+              "meaning": "Đo khối lượng (đơn vị chuẩn SI: kilôgam — ký hiệu kg)",
+              "units": "Dụng cụ: cân điện tử, cân đồng hồ, cân đòn"
+            },
+            {
+              "expression": "1 giờ = 60 phút = 3 600 s   |   1 phút = 60 s",
+              "meaning": "Đo thời gian (đơn vị chuẩn SI: giây — ký hiệu s)",
+              "units": "Dụng cụ: đồng hồ bấm giây, đồng hồ điện tử"
+            },
+            {
+              "expression": "T (K) = t (°C) + 273,15",
+              "meaning": "Đo nhiệt độ (thông dụng: độ C — °C; đơn vị SI: Kelvin — K)",
+              "units": "Nước đá đang tan: 0 °C; nước đang sôi (1 atm): 100 °C"
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Ứng dụng thực tế",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Nhiệt kế y tế ≠ Nhiệt kế phòng thí nghiệm",
+              "text": "Nhiệt kế y tế chỉ có thang đo hẹp từ 35 °C đến 42 °C và có chỗ thắt giữ cột chất lỏng để đo thân nhiệt; tuyệt đối không dùng để đo nước nóng vì sẽ làm vỡ bầu nhiệt kế. Trong thí nghiệm phải dùng nhiệt kế phòng thí nghiệm (-10 °C đến 110 °C)."
+            },
+            {
+              "label": "Sai số thị sai khi đọc thước",
+              "text": "Đặt mắt nhìn xiên sang trái hoặc sang phải vạch chia sẽ làm kết quả đo bị lệch so với thực tế; luôn đặt mắt theo hướng vuông góc với cạnh thước."
+            },
+            {
+              "label": "Ứng dụng trừ bì (Tare)",
+              "text": "Khi cân chất lỏng hoặc bột đựng trong cốc, nhấn nút Tare để đưa số chỉ cân về 0 trước khi đổ mẫu vào giúp đọc trực tiếp khối lượng chất cần cân."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Thước kẻ chia tới mm (GHĐ 30 cm, ĐCNN 1 mm)",
+        "Cân điện tử / cân đồng hồ (đơn vị g, kg)",
+        "Đồng hồ bấm giây (ĐCNN 0,01 s)",
+        "Nhiệt kế rượu phòng thí nghiệm (-10 °C đến 110 °C) và mô hình đối chiếu nhiệt kế y tế (35 °C – 42 °C)",
+        "Cốc nước lạnh, nước ấm và vật mẫu đo kích thước, khối lượng"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Đo chiều dài",
+          "description": "Ước lượng chiều dài vật, chọn thước có GHĐ và ĐCNN phù hợp, đặt thước dọc theo vật từ vạch 0 và đặt mắt nhìn theo hướng vuông góc với cạnh thước để đọc kết quả (m, cm, mm).",
+          "simulation_key": "khtn6-phep-do"
+        },
+        {
+          "title": "Hoạt động 2: Đo khối lượng",
+          "description": "Hiệu chỉnh cân về vạch số 0 (trừ bì nếu cần) trước khi đặt vật lên đĩa cân và đọc giá trị khối lượng theo đơn vị chuẩn (kg, g).",
+          "simulation_key": "khtn6-phep-do"
+        },
+        {
+          "title": "Hoạt động 3: Đo thời gian",
+          "description": "Thiết lập đồng hồ bấm giây về 00:00, thao tác bắt đầu – dừng đúng thời điểm diễn ra sự kiện và ghi kết quả theo đơn vị giây (s) hoặc phút (min).",
+          "simulation_key": "khtn6-phep-do"
+        },
+        {
+          "title": "Hoạt động 4: Đo nhiệt độ và phân biệt các loại nhiệt kế",
+          "description": "Dùng nhiệt kế phòng thí nghiệm (nhiệt kế rượu/dầu màu, thang đo khoảng -10 °C đến 110 °C) nhúng bầu nhiệt kế ngập trong chất lỏng mà không chạm đáy cốc; phân biệt với nhiệt kế y tế (chỉ đo từ 35 °C đến 42 °C, có chỗ thắt ngăn cột chất lỏng tự tụt xuống để đo thân nhiệt).",
+          "simulation_key": "khtn6-phep-do"
+        }
+      ],
+      "is_published": true,
+      "order_index": 1
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-chuyen-the",
+      "title": "Sự chuyển thể của chất (rắn – lỏng – khí)",
+      "description": "Theo dõi đường biểu diễn nhiệt độ theo thời gian khi đun nóng nước đá đến khi nước sôi, phân biệt quá trình bay hơi ở mọi nhiệt độ với sự sôi ở nhiệt độ xác định và quan sát hiện tượng ngưng tụ.",
+      "thumbnail": "phase-change",
+      "objectives": [
+        "Nêu được đặc điểm cơ bản về hình dạng, khả năng nén và sự sắp xếp hạt ở ba thể rắn, lỏng, khí ở mức độ trực quan.",
+        "Quan sát và nhận xét được nhiệt độ của nước đá tinh khiết giữ không đổi ở 0 °C trong suốt thời gian đang nóng chảy và nước sôi ở 100 °C (ở áp suất khí quyển tiêu chuẩn 1 atm).",
+        "Phân biệt được sự bay hơi (xảy ra trên mặt thoáng ở mọi nhiệt độ) với sự sôi (xảy ra đồng thời trên mặt thoáng và trong lòng chất lỏng ở nhiệt độ sôi), cũng như quá trình đông đặc và ngưng tụ."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Đặc điểm ba thể của chất & Các quá trình chuyển thể",
+          "type": "concept",
+          "body": "Các chất trong tự nhiên tồn tại chủ yếu ở ba thể: rắn, lỏng và khí (hơi). Khi nhận thêm nhiệt hoặc tỏa bớt nhiệt, chất có thể chuyển từ thể này sang thể khác.",
+          "points": [
+            {
+              "label": "Thể rắn",
+              "text": "Các hạt sắp xếp chặt chẽ, dao động quanh vị trí cố định → có hình dạng và thể tích xác định, rất khó bị nén."
+            },
+            {
+              "label": "Thể lỏng",
+              "text": "Các hạt ở gần nhau nhưng trượt lên nhau tự do → có thể tích xác định, hình dạng phụ thuộc vào vật chứa, khó bị nén."
+            },
+            {
+              "label": "Thể khí (hơi)",
+              "text": "Các hạt ở xa nhau và chuyển động hỗn loạn về mọi phía → không có hình dạng và thể tích riêng (chiếm toàn bộ bình chứa), dễ bị nén."
+            },
+            {
+              "label": "Các cặp quá trình ngược nhau",
+              "text": "Nóng chảy (rắn → lỏng) ↔ Đông đặc (lỏng → rắn); Hóa hơi gồm bay hơi & sôi (lỏng → khí) ↔ Ngưng tụ (khí → lỏng)."
+            }
+          ]
+        },
+        {
+          "heading": "2. Nhiệt độ đặc trưng của nước tinh khiết (ở áp suất 1 atm)",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "t_nóng chảy = t_đông đặc = 0 °C",
+              "meaning": "Nhiệt độ nóng chảy và đông đặc của nước đá tinh khiết",
+              "condition": "Trong suốt quá trình đang nóng chảy (hoặc đông đặc), nhiệt độ của nước tinh khiết GIỮ KHÔNG ĐỔI dù vẫn tiếp tục đun (đoạn nằm ngang trên đồ thị)."
+            },
+            {
+              "expression": "t_sôi = 100 °C",
+              "meaning": "Nhiệt độ sôi của nước tinh khiết ở áp suất khí quyển tiêu chuẩn (1 atm)",
+              "condition": "Trong suốt quá trình nước đang sôi, nhiệt độ giữ nguyên ở 100 °C cho đến khi nước hóa hơi hết."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Ứng dụng thực tế",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Phân biệt Bay hơi và Sôi",
+              "text": "Bay hơi xảy ra ở MỌI nhiệt độ và chỉ diễn ra trên bề mặt thoáng (ví dụ phơi quần áo khô). Sôi chỉ xảy ra ở một nhiệt độ xác định (nhiệt độ sôi) và diễn ra đồng thời cả trong lòng chất lỏng (sủi bọt khí) lẫn trên mặt thoáng."
+            },
+            {
+              "label": "Hiện tượng đọng giọt nước ngoài ly nước đá",
+              "text": "Các giọt nước đọng bên ngoài thành ly không phải do nước thấm qua thủy tinh, mà là hơi nước trong không khí gặp lạnh nên NGƯNG TỤ thành nước lỏng."
+            },
+            {
+              "label": "Ứng dụng thực tế",
+              "text": "Vòng tuần hoàn nước trong tự nhiên (bay hơi → ngưng tụ tạo mây → mưa), sản xuất muối ăn từ nước biển bằng bay hơi, đúc kim loại bằng nóng chảy – đông đặc."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Cốc thủy tinh chịu nhiệt & lưới tản nhiệt",
+        "Nước đá viên làm từ nước cất",
+        "Nguồn cấp nhiệt có điều chỉnh công suất",
+        "Nhiệt kế phòng thí nghiệm (-10 °C đến 110 °C) gắn trên giá đỡ",
+        "Tấm kính lạnh đặt phía trên để quan sát hơi nước ngưng tụ"
+      ],
+      "activities": [
+        {
+          "title": "Sự chuyển thể của chất (rắn – lỏng – khí)",
+          "description": "Theo dõi đường biểu diễn nhiệt độ theo thời gian khi đun nóng nước đá đến khi nước sôi, phân biệt quá trình bay hơi ở mọi nhiệt độ với sự sôi ở nhiệt độ xác định và quan sát hiện tượng ngưng tụ.",
+          "simulation_key": "khtn6-chuyen-the"
+        }
+      ],
+      "is_published": true,
+      "order_index": 2
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-luc-nang-luong",
+      "title": "Biến dạng lò xo, lực ma sát và chuyển hóa năng lượng",
+      "description": "Thực hiện ba hoạt động thí nghiệm tách biệt: khảo sát độ dãn của lò xo trong giới hạn đàn hồi, đo lực ma sát trên các bề mặt tiếp xúc khác nhau và theo dõi sự chuyển hóa năng lượng khi có ma sát.",
+      "thumbnail": "force-spring",
+      "objectives": [
+        "Xác định được độ biến dạng Δl = l - l₀ của lò xo (đơn vị cm, mm), mối quan hệ tỉ lệ giữa lực đàn hồi (đơn vị N) với độ dãn và ý nghĩa của giới hạn đàn hồi.",
+        "Phân biệt được lực ma sát nghỉ và lực ma sát trượt; giải thích được sự phụ thuộc của lực ma sát trượt vào tính chất bề mặt tiếp xúc.",
+        "Phân biệt khái niệm lực (nguyên nhân làm biến đổi chuyển động hoặc làm biến dạng vật) với năng lượng và nhận diện sự chuyển hóa cơ năng thành nhiệt năng khi có ma sát."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Kiến thức trọng tâm (3 nội dung tách biệt)",
+          "type": "concept",
+          "body": "Lực là tác dụng đẩy hoặc kéo của vật này lên vật khác, có thể làm biến đổi chuyển động hoặc làm biến dạng vật. Trong bài này khảo sát ba hiện tượng vật lý cơ bản:",
+          "points": [
+            {
+              "label": "Lực đàn hồi & Biến dạng lò xo",
+              "text": "Khi treo quả nặng vào lò xo, lò xo bị dãn ra và xuất hiện lực đàn hồi chống lại sự biến dạng. Trong giới hạn đàn hồi, độ dãn của lò xo tỉ lệ thuận với trọng lượng vật treo."
+            },
+            {
+              "label": "Lực ma sát nghỉ & Ma sát trượt",
+              "text": "Lực ma sát nghỉ giữ cho vật đứng yên khi chịu lực kéo/đẩy nhỏ. Khi lực kéo vượt quá ngưỡng ma sát nghỉ cực đại, vật bắt đầu trượt và xuất hiện lực ma sát trượt ngược chiều chuyển động; mặt càng nhám thì lực ma sát càng lớn."
+            },
+            {
+              "label": "Sự chuyển hóa & Bảo toàn năng lượng",
+              "text": "Năng lượng không tự sinh ra và không tự mất đi mà chỉ chuyển hóa từ dạng này sang dạng khác (ví dụ: thế năng hấp dẫn → động năng → nhiệt năng do ma sát)."
+            }
+          ]
+        },
+        {
+          "heading": "2. Công thức & Đơn vị chuẩn",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "Δl = l − l₀",
+              "meaning": "Độ biến dạng (độ dãn) của lò xo",
+              "units": "l₀: chiều dài tự nhiên; l: chiều dài khi treo vật (cm hoặc m)",
+              "condition": "Áp dụng khi lò xo làm việc trong giới hạn đàn hồi"
+            },
+            {
+              "expression": "P ≈ 10 · m",
+              "meaning": "Trọng lượng của vật (công thức gần đúng ở cấp THCS)",
+              "units": "P: trọng lượng (N); m: khối lượng (kg). Ví dụ 100 g = 0,1 kg → P ≈ 1 N"
+            },
+            {
+              "expression": "W_tổng = W_t + W_đ + Q = hằng số",
+              "meaning": "Bảo toàn năng lượng khi vật trượt có ma sát",
+              "units": "Năng lượng đo bằng Jun (J); Q là nhiệt năng sinh ra do ma sát"
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Ứng dụng thực tế",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Giới hạn đàn hồi của lò xo",
+              "text": "Nếu treo vật nặng vượt quá giới hạn đàn hồi, lò xo bị biến dạng dẻo (hỏng lò xo), không thể tự co lại chiều dài tự nhiên l₀ ban đầu và không còn tuân theo quy luật tỉ lệ thuận."
+            },
+            {
+              "label": "Cơ năng KHÔNG 'biến mất' khi vật dừng lại",
+              "text": "Khi khối gỗ trượt chậm dần rồi dừng trên mặt nhám, động năng không mất đi mà đã chuyển hóa thành nhiệt năng làm nóng nhẹ bề mặt tiếp xúc và không khí xung quanh."
+            },
+            {
+              "label": "Ứng dụng lực ma sát",
+              "text": "Tăng ma sát có ích (khía rãnh đế giày, lốp xe, má phanh) và giảm ma sát có hại (dùng ổ bi, tra dầu mỡ bôi trơn xích xe đạp)."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Lò xo xoắn có chỉ dấu giới hạn đàn hồi, giá treo & thước thẳng chia mm",
+        "Lực kế lò xo (GHĐ 5 N, ĐCNN 0,1 N) & bộ quả nặng chuẩn 50 g (≈ 0,5 N)",
+        "Khối gỗ hình hộp có móc kéo",
+        "Các tấm bề mặt thay thế: kính nhẵn, gỗ phẳng, giấy nhám và máng nghiêng mô phỏng"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Khảo sát lực đàn hồi và độ biến dạng của lò xo",
+          "description": "Đo chiều dài tự nhiên l₀ của lò xo, treo lần lượt các quả nặng có khối lượng tăng dần để đo chiều dài l và tính độ dãn Δl = l - l₀. Kiểm chứng trong giới hạn đàn hồi, độ dãn của lò xo tỉ lệ thuận với trọng lượng vật treo; nếu treo vượt quá giới hạn đàn hồi, lò xo bị biến dạng dẻo không tự trở về chiều dài ban đầu.",
+          "simulation_key": "khtn6-luc-nang-luong"
+        },
+        {
+          "title": "Hoạt động 2: Khảo sát lực ma sát nghỉ và lực ma sát trượt",
+          "description": "Dùng lực kế kéo khối gỗ theo phương nằm ngang trên mặt kính, mặt gỗ và mặt giấy nhám. Phân biệt lực ma sát nghỉ (giữ vật đứng yên khi lực kéo còn nhỏ) và lực ma sát trượt (đọc số chỉ lực kế khi kéo vật trượt thẳng đều), từ đó nhận xét ảnh hưởng của độ nhám bề mặt và áp lực lên độ lớn lực ma sát.",
+          "simulation_key": "khtn6-luc-nang-luong"
+        },
+        {
+          "title": "Hoạt động 3: Quan sát sự chuyển hóa năng lượng",
+          "description": "Cho khối vật trượt từ mặt phẳng nghiêng xuống các bề mặt ngang có độ nhám khác nhau để quan sát thế năng hấp dẫn chuyển hóa thành động năng, sau đó do lực ma sát cản trở nên động năng giảm dần và chuyển hóa thành nhiệt năng làm ấm bề mặt tiếp xúc.",
+          "simulation_key": "khtn6-luc-nang-luong"
+        }
+      ],
+      "is_published": true,
+      "order_index": 3
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-oxygen-khong-khi",
+      "title": "Tìm hiểu tỉ lệ thể tích oxygen trong không khí",
+      "description": "Mô phỏng thí nghiệm đốt cháy chất trong ống thủy tinh chia vạch úp trên chậu dung dịch kiềm loãng để ước lượng gần đúng tỉ lệ thể tích oxygen trong không khí và phân tích các yếu tố gây sai lệch thực nghiệm.",
+      "thumbnail": "oxygen-air",
+      "objectives": [
+        "Quan sát hiện tượng ngọn lửa tắt dần khi lượng oxygen giảm và mực chất lỏng dâng lên chiếm xấp xỉ 1/5 thể tích phần không khí trong ống sau khi hệ nguội về nhiệt độ ban đầu.",
+        "Hiểu rằng không khí khô ngoài tự nhiên chứa khoảng 21% thể tích oxygen (~78% nitrogen và ~1% các khí khác), nhưng thí nghiệm đốt nến úp ống chỉ cho kết quả minh họa gần đúng.",
+        "Giải thích được các nguyên nhân gây sai số trong thí nghiệm đốt nến: nến cháy sinh ra khí CO₂ (cần dung dịch kiềm hấp thụ bớt), nến tắt trước khi oxygen cạn hết hoàn toàn, và sự giãn nở – co lại của không khí do thay đổi nhiệt độ và áp suất."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Thành phần không khí & Vai trò của Oxygen",
+          "type": "concept",
+          "body": "Không khí là một hỗn hợp khí đồng nhất bao quanh Trái Đất, có vai trò thiết yếu trong việc duy trì sự sống và sự cháy.",
+          "points": [
+            {
+              "label": "Thành phần thể tích không khí khô",
+              "text": "Khoảng 78% nitrogen (N₂), khoảng 21% oxygen (O₂) và khoảng 1% các khí khác (argon, hơi nước, carbon dioxide CO₂...)."
+            },
+            {
+              "label": "Tính chất của Oxygen (O₂)",
+              "text": "Là chất khí không màu, không mùi, không vị, ít tan trong nước, nặng hơn không khí một chút; oxygen duy trì sự hô hấp và sự cháy (bản thân O₂ không tự cháy)."
+            },
+            {
+              "label": "Nguyên lý thí nghiệm úp ống lên nến",
+              "text": "Khi nến cháy trong ống úp ngược, lượng O₂ giảm dần làm ngọn lửa yếu rồi tắt; khi khí nguội về nhiệt độ phòng, áp suất trong ống giảm hơn áp suất khí quyển bên ngoài nên chất lỏng dâng lên chiếm xấp xỉ 1/5 thể tích không khí ban đầu."
+            }
+          ]
+        },
+        {
+          "heading": "2. Tỉ lệ ước lượng & Điều kiện thí nghiệm",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "V(O₂) ≈ 1/5 · V(không khí)   (khoảng 21% thể tích)",
+              "meaning": "Tỉ lệ thể tích oxygen trong không khí khô ngoài tự nhiên",
+              "condition": "Cần để hệ nguội hoàn toàn về nhiệt độ phòng trước khi đọc mực chất lỏng dâng lên trong ống chia 5 vạch."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Giới hạn khoa học của thí nghiệm",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Thí nghiệm đốt nến chỉ cho kết quả GẦN ĐÚNG",
+              "text": "Không dùng thí nghiệm úp cốc lên nến để khẳng định đo được chính xác 21,0% O₂, vì: (1) Nến cháy sinh ra khí CO₂ chiếm lại một phần thể tích (nên trong thí nghiệm chuẩn dùng dung dịch kiềm loãng để hấp thụ CO₂); (2) Nến tắt khi O₂ giảm xuống còn ~14–16% chứ chưa hết hoàn toàn; (3) Không khí giãn nở khi nóng và co lại khi nguội ảnh hưởng mạnh đến mực nước."
+            },
+            {
+              "label": "Bảo vệ bầu không khí",
+              "text": "Trồng nhiều cây xanh (quang hợp giải phóng O₂ và hấp thụ CO₂), hạn chế đốt rác thải và giảm khí thải động cơ để phòng chống ô nhiễm không khí."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Chậu thủy tinh chứa dung dịch kiềm loãng pha màu chỉ thị (giúp hấp thụ khí CO₂ sinh ra)",
+        "Đế nổi gắn nến nhỏ & dụng cụ mồi lửa an toàn",
+        "Ống hình trụ thủy tinh chịu nhiệt chia 5 phần thể tích bằng nhau có nắp kín"
+      ],
+      "activities": [
+        {
+          "title": "Tìm hiểu tỉ lệ thể tích oxygen trong không khí",
+          "description": "Mô phỏng thí nghiệm đốt cháy chất trong ống thủy tinh chia vạch úp trên chậu dung dịch kiềm loãng để ước lượng gần đúng tỉ lệ thể tích oxygen trong không khí và phân tích các yếu tố gây sai lệch thực nghiệm.",
+          "simulation_key": "khtn6-oxygen-khong-khi"
+        }
+      ],
+      "is_published": true,
+      "order_index": 4
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-hoa-tan-tach-chat",
+      "title": "Hòa tan chất rắn & tách chất khỏi hỗn hợp",
+      "description": "Thực hành phân biệt hỗn hợp đồng nhất – không đồng nhất và tách riêng cát cùng muối ăn ra khỏi hỗn hợp bằng quy trình hòa tan, lọc qua giấy lọc và cô cạn dung dịch.",
+      "thumbnail": "separation",
+      "objectives": [
+        "Phân biệt được chất tan (muối ăn tạo dung dịch đồng nhất với nước) và chất không tan (cát tạo hỗn hợp không đồng nhất).",
+        "Lựa chọn và thực hiện đúng kỹ thuật lọc (rót dọc theo đũa thủy tinh vào phễu lót giấy lọc) để tách chất rắn không tan ra khỏi chất lỏng.",
+        "Thực hiện cô cạn nước lọc trong bát sứ để thu hồi muối ăn kết tinh (dựa vào tính chất nước bay hơi còn muối ăn không bay hơi ở nhiệt độ đun cô cạn)."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Hỗn hợp, Dung dịch & Nguyên tắc tách chất",
+          "type": "concept",
+          "body": "Hai hay nhiều chất trộn lẫn vào nhau tạo thành hỗn hợp. Muốn tách riêng từng chất khỏi hỗn hợp, ta dựa vào sự khác nhau về tính chất vật lý của chúng (tính tan, kích thước hạt, nhiệt độ bay hơi...).",
+          "points": [
+            {
+              "label": "Hỗn hợp đồng nhất (Dung dịch)",
+              "text": "Có thành phần giống nhau tại mọi vị trí trong toàn bộ hỗn hợp (ví dụ: muối ăn tan hoàn toàn trong nước tạo dung dịch nước muối trong suốt)."
+            },
+            {
+              "label": "Hỗn hợp không đồng nhất",
+              "text": "Thành phần không giống nhau ở các vị trí khác nhau (ví dụ: hỗn hợp cát lẫn nước tạo huyền phù đục rồi lắng xuống đáy)."
+            },
+            {
+              "label": "Quy trình tách hỗn hợp muối ăn và cát",
+              "text": "Bước 1: Hòa tan hỗn hợp vào nước (muối tan, cát không tan) → Bước 2: Lọc qua giấy lọc giữ lại cát trên phễu, thu nước muối đi qua → Bước 3: Cô cạn dung dịch nước muối làm nước bay hơi, thu lại muối ăn kết tinh."
+            }
+          ]
+        },
+        {
+          "heading": "2. Chọn phương pháp tách chất theo tính chất vật lý",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "Phương pháp Lọc",
+              "meaning": "Tách chất rắn KHÔNG TAN ra khỏi chất lỏng",
+              "condition": "Rót chất lỏng dọc theo đũa thủy tinh, không đổ quá mép giấy lọc."
+            },
+            {
+              "expression": "Phương pháp Cô cạn",
+              "meaning": "Tách chất rắn TAN (khó bay hơi) ra khỏi dung môi lỏng dễ bay hơi",
+              "condition": "Đun nhẹ trong bát sứ, khuấy đều lúc gần cạn và ngừng đun khi muối vừa kết tinh ẩm."
+            },
+            {
+              "expression": "Phương pháp Chiết",
+              "meaning": "Tách hai chất lỏng không tan vào nhau và có khối lượng riêng khác nhau (ví dụ: dầu ăn và nước)",
+              "condition": "Sử dụng phễu chiết có khóa vặn xả lớp chất lỏng nặng hơn ở phía dưới."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Ứng dụng thực tế",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Lọc không tách được muối tan trong nước",
+              "text": "Các hạt muối khi đã hòa tan có kích thước cực nhỏ nên đi xuyên qua lỗ giấy lọc cùng nước; chỉ có thể tách muối khỏi nước bằng phương pháp cô cạn (hoặc chưng cất)."
+            },
+            {
+              "label": "Phân biệt sản phẩm sau cô cạn",
+              "text": "Muối thu được sau khi lọc và cô cạn hỗn hợp cát – muối là muối ăn kết tinh (không khẳng định là 'muối tinh khiết 100%' vì vẫn có thể lẫn lượng vết tạp chất tan trong cát hoặc nước)."
+            },
+            {
+              "label": "Ứng dụng đời sống",
+              "text": "Lọc nước giếng khoan qua bể cát – than hoạt tính, phơi nước biển trên ruộng muối để làm bay hơi nước thu muối hạt."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Hỗn hợp muối ăn và cát sạch",
+        "Cốc thủy tinh, nước cất & đũa thủy tinh khuấy",
+        "Phễu lọc, giấy lọc & bình hứng dịch lọc",
+        "Bát sứ, kiềng đun có lưới tản nhiệt, đèn cồn & kẹp gắp bát sứ"
+      ],
+      "activities": [
+        {
+          "title": "Hòa tan chất rắn & tách chất khỏi hỗn hợp",
+          "description": "Thực hành phân biệt hỗn hợp đồng nhất – không đồng nhất và tách riêng cát cùng muối ăn ra khỏi hỗn hợp bằng quy trình hòa tan, lọc qua giấy lọc và cô cạn dung dịch.",
+          "simulation_key": "khtn6-hoa-tan-tach-chat"
+        }
+      ],
+      "is_published": true,
+      "order_index": 5
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-kinh-hien-vi",
+      "title": "Phân biệt và sử dụng kính lúp, kính hiển vi quang học",
+      "description": "Thực hành hai hoạt động riêng biệt để phân biệt phạm vi phóng đại, đối tượng quan sát và quy trình thao tác chuẩn của kính lúp cầm tay so với kính hiển vi quang học.",
+      "thumbnail": "microscope",
+      "objectives": [
+        "Phân biệt rõ chức năng và cách thao tác của kính lúp (quan sát bề mặt vật nhỏ bằng cách thay đổi khoảng cách kính – vật) với kính hiển vi quang học (quan sát cấu trúc hiển vi như tế bào qua hệ thống thị kính – vật kính và ốc điều chỉnh).",
+        "Tính được độ phóng đại của kính hiển vi quang học bằng tích độ phóng đại của thị kính với độ phóng đại của vật kính đang sử dụng (ví dụ: thị kính 10x × vật kính 40x = 400x).",
+        "Thực hiện đúng trình tự chiếu sáng, chọn vật kính nhỏ trước và lấy nét bằng ốc sơ cấp – ốc vi cấp an toàn cho tiêu bản."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Phân biệt chức năng Kính lúp và Kính hiển vi quang học",
+          "type": "concept",
+          "body": "Mắt thường không thể nhìn rõ các chi tiết quá nhỏ (như tế bào, vi khuẩn). Tùy kích thước mẫu vật mà ta chọn kính lúp hay kính hiển vi quang học.",
+          "points": [
+            {
+              "label": "Kính lúp cầm tay (3x – 20x)",
+              "text": "Gồm một thấu kính hội tụ dùng quan sát bề mặt ngoài của vật nhỏ (gân lá, côn trùng nhỏ, chữ in nhỏ). Thao tác lấy nét: đặt kính sát mẫu rồi từ từ dịch chuyển kính ra xa đến khi thấy ảnh rõ nét."
+            },
+            {
+              "label": "Kính hiển vi quang học (40x – 1000x)",
+              "text": "Gồm hệ thống chiếu sáng, bàn kính có kẹp giữ tiêu bản, mâm xoay gắn các vật kính (4x, 10x, 40x...), thị kính (10x) và hai cặp ốc điều chỉnh: ốc sơ cấp (di chuyển nhanh) và ốc vi cấp (tinh chỉnh sắc nét)."
+            },
+            {
+              "label": "Nguyên tắc vàng khi dùng kính hiển vi",
+              "text": "Luôn bắt đầu bằng vật kính có độ phóng đại NHỎ NHẤT (4x hoặc 10x), mắt nhìn từ bên ngoài khi hạ vật kính xuống sát tiêu bản rồi mới nhìn vào thị kính vặn nâng dần lên để tìm ảnh."
+            }
+          ]
+        },
+        {
+          "heading": "2. Công thức tính độ phóng đại của kính hiển vi quang học",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "Độ phóng đại tổng = Độ phóng đại thị kính × Độ phóng đại vật kính",
+              "meaning": "Xác định số lần ảnh được phóng to so với kích thước thật của mẫu vật",
+              "units": "Ví dụ: Thị kính 10x × Vật kính 4x = 40x; Thị kính 10x × Vật kính 40x = 400x",
+              "condition": "Ảnh nhìn thấy qua kính hiển vi quang học bị đảo ngược (trên–dưới, trái–phải) so với tiêu bản đặt trên bàn kính."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Bảo quản dụng cụ",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Không vặn ốc sơ cấp mạnh khi đang ở vật kính 40x",
+              "text": "Vật kính 40x có chiều dài ống lớn nên khoảng cách tới tiêu bản rất hẹp. Nếu vặn ốc sơ cấp hạ xuống mà không nhìn từ bên hông sẽ đâm vỡ lamen và trầy thấu kính vật kính; ở vật kính 40x chỉ tinh chỉnh nhẹ bằng ốc vi cấp."
+            },
+            {
+              "label": "Không hướng gương vào trực tiếp Mặt Trời",
+              "text": "Với kính hiển vi dùng gương phản chiếu ánh sáng tự nhiên, tuyệt đối không hứng ánh nắng chói trực tiếp vào mắt vì có thể gây hỏng võng mạc."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Kính lúp cầm tay (5x – 10x) & mẫu lá cây có gân lá rõ",
+        "Kính hiển vi quang học có đèn chiếu sáng tích hợp (thị kính 10x; vật kính 4x, 10x, 40x)",
+        "Tiêu bản hiển vi cố định mẫu để thực hành lấy nét",
+        "Giấy lau kính chuyên dụng"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Quan sát mẫu vật kích thước nhỏ bằng kính lúp cầm tay",
+          "description": "Sử dụng kính lúp cầm tay (độ phóng đại khoảng 3x – 20x) để quan sát hình thái ngoài của gân lá cây hoặc côn trùng nhỏ: đặt mặt kính gần mẫu vật, mắt nhìn vào mặt kính rồi từ từ dịch chuyển kính ra xa mẫu vật cho đến khi nhìn thấy ảnh rõ nét.",
+          "simulation_key": "khtn6-kinh-hien-vi"
+        },
+        {
+          "title": "Hoạt động 2: Vận hành kính hiển vi quang học quan sát tiêu bản",
+          "description": "Cố định tiêu bản trên bàn kính bằng kẹp giữ, điều chỉnh đèn chiếu sáng, luôn chọn vật kính có độ phóng đại nhỏ nhất (4x hoặc 10x) trước, vặn ốc sơ cấp đưa vật kính đến vị trí gần tiêu bản (quan sát từ bên ngoài để không chạm vỡ lamen) rồi nâng dần để tìm ảnh, sau đó mới chuyển vật kính lớn hơn và tinh chỉnh độ nét bằng ốc vi cấp.",
+          "simulation_key": "khtn6-kinh-hien-vi"
+        }
+      ],
+      "is_published": true,
+      "order_index": 6
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-quan-sat-te-bao",
+      "title": "Quan sát tế bào biểu bì thực vật và tế bào động vật",
+      "description": "Thực hiện hai quy trình tiêu bản riêng biệt: làm tiêu bản tạm thời tế bào biểu bì vảy hành tây nhuộm dung dịch iodine loãng và quan sát tiêu bản cố định tế bào niêm mạc miệng nhuộm xanh methylene để đối chiếu cấu tạo tế bào thực vật với tế bào động vật.",
+      "thumbnail": "cells",
+      "objectives": [
+        "Thực hiện đúng các bước làm tiêu bản hiển vi tạm thời (tách lớp biểu bì thật mỏng không bị gập, đậy lamen không tạo bọt khí và nhuộm màu phù hợp với từng loại mẫu).",
+        "Nhận diện được ba thành phần chính ở cả hai loại tế bào dưới kính hiển vi quang học (màng tế bào, tế bào chất, nhân tế bào) và thành tế bào đặc trưng của tế bào thực vật.",
+        "So sánh được hình dạng có góc cạnh ổn định của tế bào biểu bì vảy hành (nhờ có thành tế bào) với hình dạng mềm, không góc cạnh của tế bào động vật."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Tế bào — Đơn vị cơ bản của sự sống",
+          "type": "concept",
+          "body": "Mọi cơ thể sống đều được cấu tạo từ tế bào. Dưới kính hiển vi quang học (100x – 400x), ta có thể nhận diện các thành phần chính của tế bào nhân thực ở thực vật và động vật.",
+          "points": [
+            {
+              "label": "Ba thành phần chung của cả tế bào thực vật & động vật",
+              "text": "Màng tế bào (bao bọc, kiểm soát trao đổi chất), Tế bào chất (chứa các bào quan, nơi diễn ra hoạt động sống) và Nhân tế bào (điều khiển mọi hoạt động sống của tế bào)."
+            },
+            {
+              "label": "Điểm khác biệt đặc trưng ở tế bào thực vật",
+              "text": "Có THÀNH TẾ BÀO bằng cellulose bao bên ngoài màng tế bào giúp tế bào thực vật có hình dạng đa giác cứng cáp, ổn định (trong khi tế bào động vật không có thành tế bào nên hình dạng mềm, thay đổi linh hoạt). Các tế bào xanh ở lá còn có lục lạp chứa diệp lục để quang hợp."
+            },
+            {
+              "label": "Kỹ thuật nhuộm tiêu bản",
+              "text": "Tế bào sống thường trong suốt khó thấy nhân; dùng dung dịch iodine loãng (nhuộm nâu vàng tế bào biểu bì hành) hoặc xanh methylene (nhuộm xanh đậm nhân tế bào niêm mạc miệng) để tăng độ tương phản."
+            }
+          ]
+        },
+        {
+          "heading": "2. Quy trình chuẩn làm tiêu bản tạm thời",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "Tách lớp biểu bì mỏng → Trải phẳng trong giọt nước → Đậy lamen nghiêng 45° → Nhuộm màu",
+              "meaning": "4 bước chuẩn hạn chế chồng lớp tế bào và tránh bọt khí che khuất thị trường kính",
+              "condition": "Hạ lamen từ từ theo góc nghiêng khoảng 45° chạm mép giọt nước rồi mới buông nhẹ; dùng giấy thấm hút dung dịch dư ở mép đối diện."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Lưu ý sinh học",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Tế bào biểu bì vảy hành tây KHÔNG có lục lạp",
+              "text": "Nhiều học sinh nhầm tưởng mọi tế bào thực vật đều có lục lạp màu xanh. Thực tế củ hành nằm dưới đất không quang hợp nên tế bào biểu bì vảy hành không chứa lục lạp (muốn xem lục lạp cần quan sát tế bào thịt lá hoặc lá rong đuôi chó)."
+            },
+            {
+              "label": "Phân biệt bọt khí với tế bào",
+              "text": "Bọt khí do đậy lamen thả thẳng 0° thường có dạng hình tròn viền đen rất dày, bên trong trống rỗng và không có nhân."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Củ hành tây tươi, kim mũi mác, panh (kẹp) & dao tách mẫu an toàn",
+        "Tiêu bản cố định tế bào niêm mạc miệng (hoặc biểu bì da ếch)",
+        "Lam kính, lamen, ống nhỏ giọt, nước cất & giấy thấm",
+        "Dung dịch iodine loãng (nhuộm biểu bì hành) & dung dịch xanh methylene (nhuộm tế bào động vật)",
+        "Kính hiển vi quang học (vật kính 10x, 40x)"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Làm tiêu bản và quan sát tế bào biểu bì vảy hành tây",
+          "description": "Dùng kim mũi mác và panh bóc lớp biểu bì mỏng trong suốt ở vảy hành tây, trải phẳng trên giọt nước cất ở lam kính, đậy lamen nghiêng 45° tránh bọt khí, nhỏ dung dịch iodine (lugol) loãng thấm qua tiêu bản để quan sát thành tế bào hình đa giác, màng tế bào, tế bào chất và nhân (lưu ý tế bào biểu bì vảy hành không chứa lục lạp).",
+          "simulation_key": "khtn6-quan-sat-te-bao"
+        },
+        {
+          "title": "Hoạt động 2: Quan sát tiêu bản tế bào động vật và so sánh",
+          "description": "Quan sát tiêu bản mẫu tế bào niêm mạc miệng (hoặc tế bào biểu bì da ếch) đã nhuộm dung dịch xanh methylene ở vật kính 10x và 40x để nhận diện màng tế bào, tế bào chất, nhân tế bào và đối chiếu sự vắng mặt của thành tế bào so với tế bào thực vật.",
+          "simulation_key": "khtn6-quan-sat-te-bao"
+        }
+      ],
+      "is_published": true,
+      "order_index": 7
+    },
+    {
+      "topic_slug": "khtn",
+      "slug": "khtn6-vi-khuan-nguyen-sinh",
+      "title": "Quan sát nguyên sinh vật và hình dạng vi khuẩn sữa chua",
+      "description": "Tách biệt hai hoạt động quan sát theo đúng mục đích và giới hạn phóng đại: quan sát trực tiếp nguyên sinh vật sống chuyển động trong giọt nước ao hồ và quan sát tiêu bản nhuộm vi khuẩn lactic ở độ phóng đại cao.",
+      "thumbnail": "microbes",
+      "objectives": [
+        "Phân biệt được kích thước và mức độ quan sát dưới kính hiển vi quang học giữa nguyên sinh vật (sinh vật nhân thực đơn bào, kích thước vài chục – vài trăm μm, quan sát rõ ở 100x – 400x) và vi khuẩn (nhân sơ, kích thước rất nhỏ chỉ khoảng 1–5 μm, cần nhuộm màu và độ phóng đại cao mới thấy hình dạng ngoài).",
+        "Mô tả được hình dạng và kiểu di chuyển đặc trưng của trùng giày, trùng roi trong mẫu nước tự nhiên.",
+        "Nhận diện được hình que và hình cầu của vi khuẩn lactic lên men sữa chua và nêu được vai trò của vi khuẩn có lợi, nguyên sinh vật trong tự nhiên – đời sống."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Phân biệt Nguyên sinh vật và Vi khuẩn",
+          "type": "concept",
+          "body": "Cả nguyên sinh vật và vi khuẩn đều có kích thước hiển vi, nhưng thuộc hai giới sinh vật rất khác nhau về cấu tạo tế bào và kích thước.",
+          "points": [
+            {
+              "label": "Nguyên sinh vật (Sinh vật nhân thực, đa số đơn bào)",
+              "text": "Gồm trùng giày (di chuyển bằng lông bơi), trùng roi xanh (di chuyển bằng roi bơi, có diệp lục tự tổng hợp chất hữu cơ), trùng biến hình... Kích thước khoảng vài chục đến vài trăm μm, sống nhiều ở nước ao hồ."
+            },
+            {
+              "label": "Vi khuẩn (Sinh vật nhân sơ, đơn bào)",
+              "text": "Chưa có màng nhân hoàn chỉnh, kích thước siêu nhỏ chỉ khoảng 1 – 5 μm. Có 3 hình dạng phổ biến: hình que (trực khuẩn), hình cầu (cầu khuẩn) và hình xoắn (xoắn khuẩn)."
+            },
+            {
+              "label": "Vi khuẩn lactic trong sữa chua",
+              "text": "Quá trình lên men sữa chua nhờ các vi khuẩn có lợi như trực khuẩn Lactobacillus (hình que) và liên cầu khuẩn Streptococcus thermophilus (chuỗi hình cầu) chuyển hóa đường sữa thành lactic acid."
+            }
+          ]
+        },
+        {
+          "heading": "2. Tỉ lệ kích thước & Yêu cầu độ phóng đại quan sát",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "1 mm = 1 000 μm   |   Nguyên sinh vật: 30 – 300 μm   |   Vi khuẩn: 1 – 5 μm",
+              "meaning": "Nguyên sinh vật lớn gấp hàng chục đến hàng trăm lần vi khuẩn",
+              "units": "μm (micrômét): đơn vị đo kích thước tế bào và vi sinh vật",
+              "condition": "Quan sát nguyên sinh vật sống ở 100x – 400x (có thể thêm vài sợi bông để làm chậm tốc độ bơi). Quan sát hình dạng vi khuẩn cần làm tiêu bản cố định, nhuộm xanh methylene và phóng đại lớn (400x – 1000x vật kính dầu)."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Vai trò trong đời sống",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Giới hạn của kính hiển vi quang học phổ thông",
+              "text": "Với kính hiển vi quang học ở trường THCS (400x), chỉ thấy được hình dạng ngoài chấm/que nhỏ của vi khuẩn sau khi nhuộm màu — KHÔNG thể nhìn rõ các bào quan hay cấu trúc bên trong tế bào vi khuẩn (cần kính hiển vi điện tử)."
+            },
+            {
+              "label": "Không phải mọi vi khuẩn đều có hại",
+              "text": "Phần lớn vi khuẩn có ích cho tự nhiên và con người: phân giải xác sinh vật làm giàu đất, cố định đạm, lên men thực phẩm (sữa chua, dưa muối, nước mắm) và hỗ trợ tiêu hóa trong đường ruột."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Mẫu nước tầng mặt ao hồ / bình nước ngâm cỏ khô & vài sợi bông sạch",
+        "Mẫu sữa chua pha loãng & tiêu bản nhuộm vi khuẩn lactic đối chiếu",
+        "Lam kính, lamen, ống nhỏ giọt, nước cất & dung dịch xanh methylene",
+        "Kính hiển vi quang học (thị kính 10x; vật kính 10x, 40x và chế độ mô phỏng vật kính dầu 100x)"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Quan sát nguyên sinh vật sống trong nước ao hồ / nước ngâm cỏ khô",
+          "description": "Nhỏ một giọt nước lấy từ tầng mặt ao hồ (hoặc nước ngâm rơm, cỏ khô) lên lam kính, có thể đặt vài sợi bông mỏng để hạn chế tốc độ bơi, đậy lamen và quan sát ở vật kính 10x – 40x để nhận diện hình dạng, cơ quan di chuyển (roi bơi, lông bơi) của trùng giày, trùng roi xanh.",
+          "simulation_key": "khtn6-vi-khuan-nguyen-sinh"
+        },
+        {
+          "title": "Hoạt động 2: Quan sát hình dạng vi khuẩn lactic trên tiêu bản nhuộm",
+          "description": "Pha loãng mẫu sữa chua với nước cất, dàn mỏng, cố định và nhuộm xanh methylene để quan sát ở độ phóng đại lớn (400x – 1000x): nhận diện hình que (trực khuẩn Lactobacillus) và chuỗi hình cầu (liên cầu khuẩn Streptococcus thermophilus), đồng thời hiểu giới hạn rằng kính hiển vi quang học phổ thông không thể quan sát rõ cấu trúc bên trong tế bào vi khuẩn.",
+          "simulation_key": "khtn6-vi-khuan-nguyen-sinh"
+        }
+      ],
+      "is_published": true,
+      "order_index": 8
+    },
+    {
+      "topic_slug": "toan",
+      "slug": "toan6-tinh-doi-xung",
+      "title": "Khám phá trục đối xứng và tâm đối xứng của hình phẳng",
+      "description": "Thao tác gấp đôi hình theo đường thẳng để kiểm tra trục đối xứng và quay hình một góc 180° quanh một điểm để kiểm tra tâm đối xứng trên các hình phẳng cơ bản.",
+      "thumbnail": "symmetry",
+      "objectives": [
+        "Xác định đúng số trục đối xứng của các hình phẳng quen thuộc: hình chữ nhật không phải hình vuông (2 trục), tam giác đều (3 trục), hình vuông (4 trục) và hình tròn (vô số trục đối xứng đi qua tâm).",
+        "Kiểm tra tâm đối xứng bằng phép quay 180° quanh điểm tâm sao cho hình thu được chồng khít với chính hình ban đầu.",
+        "Phân biệt được các trường hợp dễ nhầm lẫn: hình vừa có trục vừa có tâm đối xứng (hình vuông, hình chữ nhật, hình thoi, lục giác đều, hình tròn), hình có trục đối xứng nhưng không có tâm đối xứng (tam giác đều, hình thang cân) và hình có tâm đối xứng nhưng không có trục đối xứng (hình bình hành tổng quát)."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Khái niệm Trục đối xứng và Tâm đối xứng",
+          "type": "concept",
+          "body": "Tính đối xứng xuất hiện phổ biến trong hình học, kiến trúc và thiên nhiên, được nhận biết trực quan qua hai phép biến hình cơ bản: gấp đôi hình và quay hình 180°.",
+          "points": [
+            {
+              "label": "Hình có trục đối xứng",
+              "text": "Một đường thẳng d là trục đối xứng của hình (H) nếu khi gấp đôi hình (H) theo đường thẳng d thì hai phần của hình chồng khít lên nhau."
+            },
+            {
+              "label": "Hình có tâm đối xứng",
+              "text": "Một điểm O là tâm đối xứng của hình (H) nếu khi quay hình (H) quanh điểm O đúng nửa vòng (góc 180°) thì hình thu được chồng khít với chính hình ban đầu."
+            }
+          ]
+        },
+        {
+          "heading": "2. Bảng tổng hợp tính đối xứng của 8 hình phẳng cơ bản",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "Hình vuông: 4 trục ĐX   |   Lục giác đều: 6 trục ĐX   |   Hình tròn: Vô số trục ĐX",
+              "meaning": "Nhóm vừa có trục đối xứng vừa có tâm đối xứng (giao điểm các đường chéo / tâm hình tròn)"
+            },
+            {
+              "expression": "Hình chữ nhật (a ≠ b): 2 trục ĐX   |   Hình thoi (không vuông): 2 trục ĐX",
+              "meaning": "Vừa có 2 trục đối xứng, vừa có tâm đối xứng O là giao điểm hai đường chéo"
+            },
+            {
+              "expression": "Tam giác đều: 3 trục ĐX (KHÔNG có tâm ĐX)   |   Hình thang cân: 1 trục ĐX (KHÔNG có tâm ĐX)",
+              "meaning": "Nhóm CHỈ có trục đối xứng, khi quay 180° bị lộn ngược không chồng khít"
+            },
+            {
+              "expression": "Hình bình hành tổng quát: 0 trục ĐX (CÓ tâm ĐX O)",
+              "meaning": "Nhóm CHỈ có tâm đối xứng (giao điểm hai đường chéo), gấp theo hướng nào cũng lệch"
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Ứng dụng thực tế",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Đường chéo hình chữ nhật KHÔNG phải trục đối xứng",
+              "text": "Chỉ khi hình chữ nhật là hình vuông (a = b) thì hai đường chéo mới là trục đối xứng. Với hình chữ nhật có chiều dài khác chiều rộng, gấp theo đường chéo hai nửa sẽ bị lệch nhau."
+            },
+            {
+              "label": "Đừng nhầm Hình bình hành và Tam giác đều",
+              "text": "Tam giác đều có 3 trục đối xứng nhưng không có tâm đối xứng; ngược lại hình bình hành tổng quát không có trục đối xứng nhưng lại có tâm đối xứng."
+            },
+            {
+              "label": "Ứng dụng thực tế",
+              "text": "Cắt giấy thủ công, thiết kế hoa văn, kiến trúc công trình cân đối, chế tạo cánh quạt, bánh xe và logo thương hiệu."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Bảng lưới hình học tương tác",
+        "Bộ mẫu hình phẳng: tam giác đều, hình vuông, hình chữ nhật, hình bình hành, hình thoi, hình thang cân, lục giác đều, hình tròn",
+        "Công cụ kẻ đường gấp đôi & công cụ xoay góc 180° quanh tâm chọn trước"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Kiểm tra trục đối xứng bằng phép gấp đôi hình",
+          "description": "Chọn đường thẳng d đi qua hình phẳng và gấp đôi hình (100%) để kiểm tra hai nửa có chồng khít lên nhau hay không.",
+          "simulation_key": "toan6-tinh-doi-xung"
+        },
+        {
+          "title": "Hoạt động 2: Kiểm tra tâm đối xứng bằng phép quay 180° quanh tâm O",
+          "description": "Quay hình phẳng một góc đúng 180° quanh điểm tâm O để kiểm tra ảnh sau khi quay có chồng khít với hình gốc hay không.",
+          "simulation_key": "toan6-tinh-doi-xung"
+        }
+      ],
+      "is_published": true,
+      "order_index": 1
+    },
+    {
+      "topic_slug": "toan",
+      "slug": "toan6-xac-suat-thuc-nghiem",
+      "title": "Phép thử nghiệm, sự kiện và xác suất thực nghiệm",
+      "description": "Thực hiện lặp lại phép thử tung đồng xu hoặc gieo xúc xắc cân đối, đồng chất để ghi bảng kiểm đếm và tính xác suất thực nghiệm của một sự kiện theo số lần thử.",
+      "thumbnail": "probability",
+      "objectives": [
+        "Liệt kê được đầy đủ tập hợp các kết quả có thể xảy ra của phép thử tung đồng xu (S, N) hoặc gieo xúc xắc 6 mặt (1, 2, 3, 4, 5, 6) và nhận biết sự kiện có xảy ra hay không.",
+        "Tính đúng xác suất thực nghiệm của sự kiện A sau N lần thử theo tỉ số k/N (trong đó k là số lần sự kiện A xảy ra trong N lần thực hiện phép thử), biểu diễn dưới dạng phân số, số thập phân hoặc tỉ số phần trăm.",
+        "Quan sát được rằng xác suất thực nghiệm phụ thuộc vào từng đợt thử ngẫu nhiên nhưng có xu hướng dao động ổn định quanh một giá trị đặc trưng khi số lần thử N tăng lên đủ lớn (ví dụ gần 0,5 khi tung đồng xu cân đối, đồng chất)."
+      ],
+      "theory_content": [
+        {
+          "heading": "1. Phép thử nghiệm, Kết quả có thể và Sự kiện",
+          "type": "concept",
+          "body": "Trong đời sống có nhiều hoạt động lặp lại nhiều lần nhưng không đoán trước chắc chắn kết quả từng lần (như tung đồng xu, gieo xúc xắc, rút thăm). Toán học gọi đó là các phép thử nghiệm ngẫu nhiên.",
+          "points": [
+            {
+              "label": "Tập hợp các kết quả có thể xảy ra",
+              "text": "Khi tung đồng xu cân đối, đồng chất: {S, N} (2 kết quả có thể). Khi gieo xúc xắc 6 mặt cân đối, đồng chất: {1, 2, 3, 4, 5, 6} (6 kết quả có thể)."
+            },
+            {
+              "label": "Sự kiện (biến cố)",
+              "text": "Là một hiện tượng gắn với kết quả của phép thử (ví dụ: sự kiện 'Xuất hiện mặt chẵn chấm' xảy ra khi xúc xắc ra 2, 4 hoặc 6; không xảy ra khi ra 1, 3 hoặc 5)."
+            },
+            {
+              "label": "Xu hướng ổn định khi số lần thử lớn",
+              "text": "Khi số lần thử N còn nhỏ (5–10 lần), tỉ số k/N có thể lệch nhiều; nhưng khi N tăng lên rất lớn (200, 1 000 lần), xác suất thực nghiệm có xu hướng dao động ổn định quanh một giá trị đặc trưng (ví dụ gần 0,5 với mặt Sấp của đồng xu cân đối)."
+            }
+          ]
+        },
+        {
+          "heading": "2. Công thức tính Xác suất thực nghiệm",
+          "type": "formula",
+          "formulas": [
+            {
+              "expression": "Xác suất thực nghiệm của sự kiện A = k / N",
+              "meaning": "Tỉ số giữa số lần sự kiện A xảy ra (k) và tổng số lần thực hiện phép thử (N)",
+              "units": "Có thể viết dưới dạng phân số tối giản, số thập phân hoặc tỉ số phần trăm (%)",
+              "condition": "Luôn thỏa mãn 0 ≤ k ≤ N nên xác suất thực nghiệm luôn nằm trong đoạn từ 0 (0%) đến 1 (100%)."
+            }
+          ]
+        },
+        {
+          "heading": "3. Điểm dễ nhầm lẫn & Ứng dụng thực tế",
+          "type": "pitfall",
+          "points": [
+            {
+              "label": "Xác suất thực nghiệm phụ thuộc vào từng đợt thử",
+              "text": "Cùng tung đồng xu 20 lần nhưng bạn A có thể ra 9 mặt Sấp (9/20 = 45%) còn bạn B ra 12 mặt Sấp (12/20 = 60%). Điều này hoàn toàn bình thường vì mỗi đợt thử là ngẫu nhiên."
+            },
+            {
+              "label": "Mỗi lần tung là độc lập",
+              "text": "Nếu tung đồng xu cân đối 3 lần liên tiếp đều ra mặt Sấp, thì lần tung thứ 4 khả năng ra Sấp hay Ngửa vẫn cân bằng như nhau, không có chuyện 'chắc chắn phải ra Ngửa'."
+            },
+            {
+              "label": "Ứng dụng thực tế",
+              "text": "Kiểm tra tỉ lệ sản phẩm đạt chuẩn trong nhà máy, dự báo thời tiết, khảo sát thói quen giao thông và phân tích dữ liệu thống kê."
+            }
+          ]
+        }
+      ],
+      "tools_materials": [
+        "Đồng xu cân đối, đồng chất mô phỏng",
+        "Xúc xắc 6 mặt cân đối, đồng chất",
+        "Bộ chọn số lần thử (10, 50, 200, 1000 lần), bảng kiểm đếm tần số & biểu đồ xác suất thực nghiệm"
+      ],
+      "activities": [
+        {
+          "title": "Hoạt động 1: Tung đồng xu cân đối, đồng chất",
+          "description": "Thực hiện lặp lại phép thử tung đồng xu với tập kết quả có thể {S, N}, kiểm đếm số lần xuất hiện k và tính xác suất thực nghiệm k/N.",
+          "simulation_key": "toan6-xac-suat-thuc-nghiem"
+        },
+        {
+          "title": "Hoạt động 2: Gieo xúc xắc 6 mặt cân đối, đồng chất",
+          "description": "Thực hiện lặp lại phép thử gieo xúc xắc với tập kết quả có thể {1, 2, 3, 4, 5, 6} và theo dõi sự ổn định của tỉ số k/N khi N tăng lớn.",
+          "simulation_key": "toan6-xac-suat-thuc-nghiem"
+        }
+      ],
+      "is_published": true,
+      "order_index": 2
+    }
+  ]
+}
