@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             GradeSeeder::class,
             Grade6LessonSeeder::class,
+            Grade6QuizSeeder::class,
         ]);
     }
 }
