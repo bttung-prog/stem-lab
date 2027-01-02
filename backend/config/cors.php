@@ -8,7 +8,7 @@ return [
 
     'allowed_origins' => array_filter(array_map(
         'trim',
-        explode(',', env('FRONTEND_URL', 'http://localhost:3000,https://stem-lab-gilt.vercel.app'))
+        explode(',', env('FRONTEND_URL', 'http://localhost:3000,https://stem-lab-olive.vercel.app'))
     )),
 
     'allowed_origins_patterns' => [],
